@@ -1,0 +1,208 @@
+{
+  "units": "metres (1 Kenney module = 4 m, storey height 4 m)",
+  "origin": "ground centre of footprint (x/z centred, y=0 at floor bottom)",
+  "coordinate_convention": "blender_xyz = Blender Z-up coordinates of the exported model; unity_local_xyz = (-blender.x, blender.z, -blender.y) i.e. position relative to the House_X root in Unity after FBX import (Unity negates X for handedness). Front door faces Blender -Y = Unity +Z.",
+  "houses": {
+    "House_A": {
+      "fbx": "Assets/Art/Generated/House_A.fbx",
+      "modules_wide_x": 2,
+      "modules_deep": 2,
+      "storeys": 1,
+      "footprint_walls_width_m": 9.2,
+      "footprint_walls_depth_m": 9.2,
+      "footprint_grid_width_m": 8.0,
+      "footprint_grid_depth_m": 8.0,
+      "bounds_with_roof_overhang_blender": {
+        "min": [
+          -5.391,
+          -7.359,
+          -0.0
+        ],
+        "max": [
+          5.38,
+          5.38,
+          9.347
+        ]
+      },
+      "bounds_size_unity_xyz_m": [
+        10.77,
+        9.347,
+        12.739
+      ],
+      "eave_height_m": 4.0,
+      "roof_ridge_top_m": 9.347,
+      "overall_top_m": 9.347,
+      "chimneys": [
+        {
+          "blender_xyz": [
+            2.0,
+            2.817,
+            9.08
+          ],
+          "unity_local_xyz": [
+            -2.0,
+            9.08,
+            -2.817
+          ],
+          "top_height_m": 9.08
+        }
+      ],
+      "door_facing": "Blender -Y / Unity +Z",
+      "window_glow_quads": 4
+    },
+    "House_B": {
+      "fbx": "Assets/Art/Generated/House_B.fbx",
+      "modules_wide_x": 3,
+      "modules_deep": 2,
+      "storeys": 1,
+      "footprint_walls_width_m": 13.2,
+      "footprint_walls_depth_m": 9.2,
+      "footprint_grid_width_m": 12.0,
+      "footprint_grid_depth_m": 8.0,
+      "bounds_with_roof_overhang_blender": {
+        "min": [
+          -7.38,
+          -7.359,
+          -0.0
+        ],
+        "max": [
+          7.38,
+          5.38,
+          9.347
+        ]
+      },
+      "bounds_size_unity_xyz_m": [
+        14.759,
+        9.347,
+        12.739
+      ],
+      "eave_height_m": 4.0,
+      "roof_ridge_top_m": 9.347,
+      "overall_top_m": 9.347,
+      "chimneys": [
+        {
+          "blender_xyz": [
+            -4.0,
+            2.817,
+            9.08
+          ],
+          "unity_local_xyz": [
+            4.0,
+            9.08,
+            -2.817
+          ],
+          "top_height_m": 9.08
+        }
+      ],
+      "door_facing": "Blender -Y / Unity +Z",
+      "window_glow_quads": 7
+    },
+    "House_C": {
+      "fbx": "Assets/Art/Generated/House_C.fbx",
+      "modules_wide_x": 2,
+      "modules_deep": 2,
+      "storeys": 2,
+      "footprint_walls_width_m": 9.2,
+      "footprint_walls_depth_m": 9.2,
+      "footprint_grid_width_m": 8.0,
+      "footprint_grid_depth_m": 8.0,
+      "bounds_with_roof_overhang_blender": {
+        "min": [
+          -5.38,
+          -5.932,
+          0.0
+        ],
+        "max": [
+          5.38,
+          5.38,
+          13.347
+        ]
+      },
+      "bounds_size_unity_xyz_m": [
+        10.759,
+        13.347,
+        11.311
+      ],
+      "eave_height_m": 8.0,
+      "roof_ridge_top_m": 13.347,
+      "overall_top_m": 13.347,
+      "chimneys": [
+        {
+          "blender_xyz": [
+            -2.0,
+            2.817,
+            13.08
+          ],
+          "unity_local_xyz": [
+            2.0,
+            13.08,
+            -2.817
+          ],
+          "top_height_m": 13.08
+        }
+      ],
+      "door_facing": "Blender -Y / Unity +Z",
+      "window_glow_quads": 9
+    },
+    "House_D": {
+      "fbx": "Assets/Art/Generated/House_D.fbx",
+      "modules_wide_x": 3,
+      "modules_deep": 2,
+      "storeys": 2,
+      "footprint_walls_width_m": 13.2,
+      "footprint_walls_depth_m": 9.2,
+      "footprint_grid_width_m": 12.0,
+      "footprint_grid_depth_m": 8.0,
+      "bounds_with_roof_overhang_blender": {
+        "min": [
+          -7.391,
+          -7.359,
+          -0.0
+        ],
+        "max": [
+          7.989,
+          7.582,
+          13.347
+        ]
+      },
+      "bounds_size_unity_xyz_m": [
+        15.38,
+        13.347,
+        14.941
+      ],
+      "eave_height_m": 8.0,
+      "roof_ridge_top_m": 13.347,
+      "overall_top_m": 13.347,
+      "chimneys": [
+        {
+          "blender_xyz": [
+            0.0,
+            -2.817,
+            13.08
+          ],
+          "unity_local_xyz": [
+            -0.0,
+            13.08,
+            2.817
+          ],
+          "top_height_m": 13.08
+        },
+        {
+          "blender_xyz": [
+            4.0,
+            2.817,
+            13.08
+          ],
+          "unity_local_xyz": [
+            -4.0,
+            13.08,
+            -2.817
+          ],
+          "top_height_m": 13.08
+        }
+      ],
+      "door_facing": "Blender -Y / Unity +Z",
+      "window_glow_quads": 14
+    }
+  }
+}
