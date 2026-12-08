@@ -13,7 +13,7 @@ append-only entries in the shared logs. Don't rewrite the other side's text.
 | Delivery system | A | Done on `feature/gameplay` |
 | Game manager, timer, win/lose | A | Done on `feature/gameplay` |
 | Gameplay tests | A | Done: 34 EditMode + 10 PlayMode passing in the Unity editor |
-| World, houses, art, camera, HUD, audio | B | In progress on `feature/world` (merged `feature/gameplay`, wiring M3) |
+| World, houses, art, camera, HUD, audio | B | Done on `feature/world`. M3 wired, play-mode E2E 3/3, Windows build OK. PR into `feature/gameplay` |
 
 ## Milestones
 
@@ -42,25 +42,33 @@ append-only entries in the shared logs. Don't rewrite the other side's text.
 
 ## Devin B: completed work
 
-- Asset research done. Everything is CC0, with no paid or login-gated assets. The full table is in `Docs/World/WORLD_SETUP.md`.
-  - Kenney Holiday Kit v2: houses, snow roofs, chimneys, trees, lanterns, lights, presents, reindeer.
-  - Polygonal Mind's Santa (poly.pizza), converted from GLB to FBX with Blender, so `Packages/` doesn't need glTFast.
-  - Music: Emma_MA's "Wintery loop". SFX: Kenney's Interface Sounds and Music Jingles. Sleigh bells and the boost whoosh are generated procedurally.
-- `feature/world` created from `chore/unity-project-bootstrap` (`1faf030`).
-- `SantaRush.Presentation` asmdef references only Interfaces, InputSystem, UnityEngine.UI and TextMeshPro, with no URP assembly reference. That keeps it compatible with the offline compile check.
-  - `SantaRush.Presentation.Editor` asmdef holds the world builders.
-
+- **Assets.** All CC0 (one font is Apache 2.0); no paid or login-gated assets. Sources and licences are listed in `Docs/World/WORLD_SETUP.md`.
+  - Kenney Holiday Kit 2.0.
+  - Polygonal Mind Santa, converted from GLB to FBX in Blender, so no new package.
+  - Music: Emma_MA's "Wintery loop". SFX: Kenney Interface Sounds and Music Jingles, plus generated sleigh bells and boost whoosh.
+  - Font: Luckiest Guy (Apache 2.0).
+- **Models (Blender, scripts in `Docs/World/BlenderScripts/`).** 4 house variants with snow roofs, chimneys, glowing windows, wreaths and lights. `PlayerVisual` has Santa seated in the sleigh, 4 harnessed reindeer and `Attach_*` points.
+- **Editor builders (`Assets/Scripts/Presentation/Editor/`).** `SantaRush/World/Build Main Scene` regenerates all prefabs, materials and `Main.unity` from scratch. `WorldQA` renders QA screenshots.
+- **M3 wiring, per A→B #001:**
+  - Player root: `Rigidbody`, `PlayerController` with `bankPivot = PlayerVisual`, and `FlightInput` with `InputSystem_Actions`.
+  - Houses: `HouseDeliveryPoint` with ids `house_01`…`house_08`, plus `DeliveryTrigger` on `DeliveryZone`.
+  - `GameSystems/GameManager` with `startInMainMenu` on and `inputActions` assigned.
+  - `SantaRush.Presentation.Editor` references `SantaRush.Gameplay`; the runtime Presentation assembly references only Interfaces, InputSystem, UI and TMP.
+- **Presentation runtime.**
+  - `ChaseCamera` (no Cinemachine).
+  - HUD (timer, gifts plus progress bar, boost bar), main menu, pause, results (win/lose) and delivery notifications.
+  - `GameAudio`; snow, chimney smoke and light flicker/twinkle.
+  - `DeliveryEffects`: burst, gift drop and rooftop beacons.
+  - `SleighVisualAnimator`: secondary animation only.
+- **Verification.**
+  - `SantaRush.Presentation.Tests.PlayMode` passes 3/3 in Unity 6000.3.30f1. It covers scene wiring, play → 6 deliveries → win, restart, time-out → lose, menu, and flight with the chase camera.
+  - The CI trio passes locally: meta check OK, `compile_check` OK, EditMode 37/37.
+  - `SantaRushBuild.BuildWindows` succeeded (126 MiB, 0 warnings/errors), and the player runs on D3D12 with a clean log.
+- **WebGL budget.** Textures are capped at 1024 px, music uses Vorbis at quality 0.5 (streaming), there is no GI or lightmaps, and post-processing is simple.
 ## Devin B: current tasks
 
-- **House prefabs (contract §4):** 4 variants built from Kenney modules, 8 instances (`house_01` to `house_08`).
-  - Each has a `DeliveryZone` child (a 6 × 4 × 6 m `BoxCollider` trigger whose bottom is at least 1 m above the chimney) and a `DeliveryPoint` child (an empty Transform above the chimney).
-  - Until `feature/gameplay` merges, the `HouseDeliveryPoint` and `DeliveryTrigger` components are **left off**, as the contract asks.
-- **Player visual (contract §3):** `Assets/Prefabs/Player/PlayerVisual.prefab`, a visual-only child containing Santa, Sleigh, 4 reindeer, a harness and `Attach_*` empties, with **no colliders**.
-  - +Z is forward and the pivot is at the sleigh centre. Animation is driven by `IPlayerFlight.BankAngle` and `NormalizedSpeed`; it never moves the root.
-- **Main.unity:** environment, lighting, snow, camera, UI and audio. Hierarchy: `Environment/`, `Player/`, `Camera`, `Lighting`, `Audio`, `GameSystems`, `UI/{MainMenu, GameplayHUD, ResultsScreen}`.
-- **Camera:** `ChaseCamera` with no Cinemachine and no new package. It follows `SantaRushServices.Player.Transform`.
-- **UI and audio:** they bind only through `SantaRushServices.Game` and `GameRegistered`, plus `Player` and `IBoostSource`. No timer, score or delivery logic is duplicated.
-
+- PR `feature/world` → `feature/gameplay` is open for A's review and play-test.
+- Next: polish from A's play-test feedback, and a WebGL size check once `SantaRushBuild.BuildWebGL` lands.
 ## Pending integration tasks
 
 - B: build house prefabs per contract §4 (`HouseDeliveryPoint` on root, `DeliveryZone` trigger

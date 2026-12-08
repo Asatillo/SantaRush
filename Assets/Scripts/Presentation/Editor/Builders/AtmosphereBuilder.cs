@@ -170,7 +170,7 @@ namespace SantaRush.Presentation.Editor.Builders
                     ti.wrapModeV = TextureWrapMode.Clamp;
                     ti.filterMode = FilterMode.Bilinear;
                     ti.npotScale = TextureImporterNPOTScale.None;
-                    ti.maxTextureSize = 4096;
+                    ti.maxTextureSize = ModelImportSetup.MaxTextureSize; // WebGL budget
                     ti.textureCompression = TextureImporterCompression.CompressedHQ;
                 });
 

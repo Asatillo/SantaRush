@@ -6,6 +6,7 @@ namespace SantaRush.Presentation.Editor
     /// <summary>Import settings for world models and audio: metre scale, no imported cameras/lights, material remaps.</summary>
     public static class ModelImportSetup
     {
+        public const int MaxTextureSize = 1024;
         private static readonly string[] ModelFolders = { BuildUtil.KenneyDir, BuildUtil.GeneratedArtDir, "Assets/Art/Characters" };
 
         public static void Apply()
@@ -52,11 +53,20 @@ namespace SantaRush.Presentation.Editor
                 var isMusic = path.Contains("/Music/");
                 s.loadType = isMusic ? AudioClipLoadType.Streaming : AudioClipLoadType.DecompressOnLoad;
                 s.compressionFormat = AudioCompressionFormat.Vorbis;
-                s.quality = isMusic ? 0.6f : 0.8f;
+                s.quality = isMusic ? 0.5f : 0.7f;
                 ai.defaultSampleSettings = s;
                 ai.forceToMono = !isMusic;
                 ai.loadInBackground = isMusic;
                 ai.SaveAndReimport();
+            }
+            // WebGL budget (Devin Arcade): every world/UI texture <= 1024 px.
+            foreach (var guid in AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/Art", "Assets/UI", "Assets/Environment" }))
+            {
+                var path = AssetDatabase.GUIDToAssetPath(guid);
+                if (AssetImporter.GetAtPath(path) is not TextureImporter ti) continue;
+                if (ti.maxTextureSize <= MaxTextureSize) continue;
+                ti.maxTextureSize = Mathf.Min(ti.maxTextureSize, MaxTextureSize);
+                ti.SaveAndReimport();
             }
             AssetDatabase.SaveAssets();
         }
