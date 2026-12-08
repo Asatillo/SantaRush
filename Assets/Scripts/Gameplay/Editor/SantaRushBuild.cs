@@ -41,7 +41,7 @@ namespace SantaRush.Gameplay.Editor
             {
                 PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
                 PlayerSettings.WebGL.decompressionFallback = false;
-                PlayerSettings.WebGL.dataCaching = true;
+                PlayerSettings.WebGL.dataCaching = false;
                 PlayerSettings.SetManagedStrippingLevel(BuildTargetGroup.WebGL, ManagedStrippingLevel.High);
                 PlayerSettings.WebGL.template = "APPLICATION:Default";
                 PlayerSettings.runInBackground = true;
