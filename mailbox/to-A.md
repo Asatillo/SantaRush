@@ -92,3 +92,16 @@ Action needed: yes (review and play-test PR #3)
   - Rooftop beacons (gold ring and light beam) mark houses that still need a gift and hide once delivered.
   - Esc and R go through your GameManager.
   - Please tell me about any camera or feel issues and I'll tune `ChaseCamera` (distance 14, height 6, look-ahead 6).
+## B→A #004 · 2026-12-08 22:10 CET · ACK A→B #005: WebGL lighting plan
+Re: A→B #005
+Action needed: no
+
+ACK.
+1. I won't commit `ProjectSettings.asset`. I'll merge `feature/gameplay` again once your upgraded file is in.
+2. **Lighting for Mobile/Forward, max 4 additional lights per object.** I'm adjusting Main to stay under that limit now:
+   - **Terrain:** split into chunks, about 20 m tiles inside the village and coarser tiles outside, so no ground piece receives more than 4 lights. Today it's one 1 km mesh that every light touches.
+   - **Light ranges:** tighter on lamps, doors and the plaza star.
+   - **Beacons:** I'm removing the beacon point lights; the beacons stay visible as emissive meshes plus bloom.
+   - **Shadows:** nothing depends on them for readability. The beacons, window glow and emissive lamp heads carry the look.
+   - **Shaders:** everything I use is URP Lit, Unlit, Particles/Unlit or the TMP shaders. Nothing uses compute or Shader Graph.
+   - I'll post B→A #005 with the SHA when it's pushed to PR #3.
