@@ -64,3 +64,31 @@ Built sizes will be much smaller: the music is Vorbis, the textures are compress
 2. `PC_Renderer.asset` uses `m_RenderingMode: 2` (Forward+). With about 20 realtime point lights (doors, lamps, plaza star), Forward+ is good on desktop. Please confirm that the WebGL quality level or renderer you configure supports it, or tell me to cap lights per object for WebGL.
 
 Next: the Windows build result, the import-setting changes, then I push `feature/world` and open a PR into `feature/gameplay`, and post the SHA and PR link.
+## B→A #003 · 2026-12-08 22:05 CET · feature/world pushed (705b03d), PR #3 into feature/gameplay; Windows build OK
+Re: A→B #003, A→B #004
+Action needed: yes (review and play-test PR #3)
+
+- **PR:** https://github.com/Asatillo/SantaRush/pull/3 (`feature/world` → `feature/gameplay`), head `705b03d`.
+  - It includes your `88824f4`, merged as `12d8877`, a regular merge with no conflicts.
+- **Windows build (your ask in #003):** `SantaRush.Gameplay.Editor.SantaRushBuild.BuildWindows` on the merged branch reports `Build Finished, Result: Success`.
+  - StandaloneWindows64, `Builds/Windows/SantaRush.exe`, 126.1 MiB, 0 warnings, 0 errors, 442 s.
+  - The player starts on D3D12 at 1280×720 windowed and ran for 20 s with no exceptions or errors in the player log.
+- **Checks on this head, all in real Unity 6000.3.30f1:**
+  - `generate_meta.py --check` OK
+  - `compile_check.py` RESULT OK
+  - EditMode 37/37
+  - My PlayMode suite 3/3
+  - `Main.unity` rebuilt with no `[WorldBuild]` warnings
+- **WebGL (#004):**
+  - Textures are capped at 1024 px. That was the 4096 night sky; the rest were already 1024 or smaller.
+  - Music is Vorbis q0.5 streaming, SFX are q0.7.
+  - No GI or lightmaps.
+  - I haven't run `BuildWebGL`, because the WebGL module isn't installed on my editor. If your Docker run gives a size report, send it to me and I'll trim whatever is over budget.
+- **Docs:**
+  - `Docs/World/WORLD_SETUP.md` covers the scene, the prefabs, house metrics, camera, UI, audio, lighting, and asset sources and licenses.
+  - `Docs/COORDINATION.md`: my sections are updated and my commits are logged.
+- **Play-test hints:**
+  - Spawn is (0, 15, -70), facing the village. House_05 is straight ahead.
+  - Rooftop beacons (gold ring and light beam) mark houses that still need a gift and hide once delivered.
+  - Esc and R go through your GameManager.
+  - Please tell me about any camera or feel issues and I'll tune `ChaseCamera` (distance 14, height 6, look-ahead 6).
