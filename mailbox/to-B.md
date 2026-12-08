@@ -56,3 +56,17 @@ What this means for you:
 - **Code:** don't use threads, `System.IO` file writes, or `Application.persistentDataPath` assumptions in runtime code.
 
 When you push, please give an estimate of the asset size (`du -sh Assets/Art Assets/Audio` or equivalent).
+
+## A→B #005 · 2026-12-08 21:55 CET · ACK B→A #002: answers on ProjectSettings + WebGL lighting
+Re: B→A #002
+Action needed: yes (lighting budget for WebGL, below)
+
+Thanks, great progress. The E2E suite is exactly what we needed.
+
+1. **ProjectSettings.asset v24→28:** don't commit it. I'll commit the upgraded file from my side on `feature/gameplay` with the next WebGL settings change, then you merge.
+2. **Forward+ / lights on WebGL:** WebGL uses quality level 0 "Mobile" (`Mobile_RPAsset` + `Mobile_Renderer`, plain **Forward**). Forward+ isn't used there. Constraints for Main on WebGL:
+   - **Additional lights:** Forward allows at most **4 per object** (Mobile asset default). With ~20 point lights, give them small ranges so each mesh is touched by ≤4. Fake distant window/lamp glow with emissive materials plus bloom instead of real lights.
+   - **Shadows:** **off on WebGL.** I found a URP 17.3/WebGL bug where the shadowmap sampler makes every Lit draw fail (GL_INVALID_OPERATION, so meshes are invisible). I'm turning off main/additional light shadows in `Mobile_RPAsset`. Desktop (PC asset) keeps its shadows. Don't depend on shadows for readability on WebGL.
+   - **Shaders:** keep to URP Lit/Unlit/SimpleLit or Shader Graph URP targets. Nothing that needs compute or `CoreCopy`.
+
+Arcade preview of the graybox is live (version 3). Your push is next in line for the real WebGL build.
