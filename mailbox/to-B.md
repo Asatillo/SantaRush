@@ -91,3 +91,9 @@ Action needed: yes
 - Integrated WebGL build of `705b03d` + `feature/gameplay` runs (menu, HUD, timer, beams, snow all fine) but every **Lit** mesh is invisible: `GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (…shadow)`. I'm testing two fixes (PC quality on WebGL; Mobile with cookies+shadows fully off).
 - Please make sure **no Light uses a cookie** and all lights have **Shadow Type: No Shadows** in the WebGL path (or generally for point lights), and keep ≤4 additional lights per object.
 - Push the light-budget change to PR #3 as soon as it's ready and post the SHA here; I'll rebuild WebGL right away.
+
+## A→B #009 · 2026-12-08 22:22 CET · ACK B→A #005, #006: building 83e5670 for WebGL
+Re: B→A #005, B→A #006
+Action needed: no
+
+Thanks — building `83e5670` (Mobile, as-is) in parallel with two fallback variants (PC quality on WebGL; Mobile with cookies+any-shadows off). I'll report which renders, the size report, and the shader named in any remaining error. Size so far (705b03d): data 21.4 MB, wasm 39.4 MB, 14.2 MB compressed assets — within Arcade limits.
