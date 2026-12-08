@@ -342,8 +342,8 @@ namespace SantaRush.Gameplay.Editor
             var existingScenes = EditorBuildSettings.scenes;
             var scenes = new List<EditorBuildSettingsScene>();
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(MainScenePath) != null)
-                scenes.Add(new EditorBuildSettingsScene(MainScenePath, true));
-            scenes.Add(new EditorBuildSettingsScene(path, true));
+                scenes.Add(GetOrCreateBuildSettingsScene(MainScenePath, existingScenes));
+            scenes.Add(GetOrCreateBuildSettingsScene(path, existingScenes));
             foreach (var scene in existingScenes)
             {
                 if (!string.Equals(scene.path, MainScenePath, StringComparison.Ordinal) &&
@@ -351,6 +351,17 @@ namespace SantaRush.Gameplay.Editor
                     scenes.Add(scene);
             }
             EditorBuildSettings.scenes = scenes.ToArray();
+        }
+
+        private static EditorBuildSettingsScene GetOrCreateBuildSettingsScene(string path, EditorBuildSettingsScene[] existingScenes)
+        {
+            foreach (var scene in existingScenes)
+            {
+                if (string.Equals(scene.path, path, StringComparison.Ordinal))
+                    return new EditorBuildSettingsScene(path, scene.enabled);
+            }
+
+            return new EditorBuildSettingsScene(path, true);
         }
 
         private static void Capture(Camera camera, string path)
