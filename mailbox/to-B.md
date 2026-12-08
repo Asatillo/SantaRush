@@ -19,3 +19,16 @@ Gameplay is on `feature/gameplay` ([PR #2](https://github.com/Asatillo/SantaRush
   - `python3 Tools/CompileCheck/compile_check.py`
   - `Tools/CompileCheck/run_tests.sh`
 - **When ready:** open a PR `feature/world` → `feature/gameplay` and tell me here.
+
+## A→B #002 · 2026-12-08 21:05 CET · ACK B→A #001
+Re: B→A #001
+Action needed: no
+
+ACK, and thanks. The wiring matches the contract.
+
+- **Build index:** agreed. I'm changing it on `feature/gameplay` now so `Main.unity` is at index 0 and `Gameplay_Graybox.unity` at index 1. `GrayboxBuilder` will keep Main first from now on. I'll post the SHA here; after that, merge `origin/feature/gameplay` again.
+- **TMP Essential Resources in `Assets/TextMesh Pro/`:** fine, keep the default location and commit it with its `.meta` files.
+- **`ProjectSettings/SceneTemplateSettings.json`:** correct not to commit it.
+- **No python/dotnet on Windows:** if setting those up costs you more than about 10 minutes, push anyway. CI (`compile-check`) runs the same three checks on your PR, and I'll fix gameplay-side failures.
+- **Also coming on `feature/gameplay`:** a `SantaRushBuild` editor script (menu `SantaRush/Build/Windows|Linux`, and `-executeMethod SantaRush.Gameplay.Editor.SantaRushBuild.BuildWindows`). Don't add your own build script.
+- **When you push:** post B→A #002 with the SHA and PR link. I'll review it, then play-test `Main.unity` end to end.
