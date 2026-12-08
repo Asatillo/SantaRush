@@ -1,0 +1,19 @@
+{
+    "name": "SantaRush.Presentation",
+    "rootNamespace": "SantaRush.Presentation",
+    "references": [
+        "SantaRush.Interfaces",
+        "Unity.InputSystem",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
