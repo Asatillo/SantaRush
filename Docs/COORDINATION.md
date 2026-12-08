@@ -65,11 +65,15 @@ _Append requests here (who, what, why). A answers inline and bumps the contract 
 
 ## Known blockers
 
-- No Unity license in A's environment, so A can't open the editor or run PlayMode tests. Compile
-  checks and EditMode tests run offline in CI. **Whoever has a licensed editor:** open the
-  project, run the Test Runner (EditMode + PlayMode), and report failures here.
+- None for bootstrap. Devin A now has a licensed Unity 6000.3.30f1 editor (headless, Linux). The
+  project opens and compiles in the real editor with zero errors; `packages-lock.json` and the
+  settings upgraded on first import are committed.
+- `ProjectSettings/PackageManager.policy` is machine-generated and git-ignored.
 
 ## Latest commits
 
 | Date | Who | Branch | Commit | Summary |
 |---|---|---|---|---|
+| 2026-12-08 | A | `chore/unity-project-bootstrap` | `ed531d9` | Unity 6.3 URP project, interfaces, contract, offline CI |
+| 2026-12-08 | A | `chore/unity-project-bootstrap` | `c98da07` | packages-lock + Unity-upgraded settings after real editor import |
+| 2026-12-08 | A | `chore/unity-project-bootstrap` | `da21acb` | ignore PackageManager.policy |
