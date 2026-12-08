@@ -111,3 +111,8 @@ _Append requests here (who, what, why). A answers inline and bumps the contract 
 | 2026-12-08 | A | `feature/gameplay` | `55fd8a4` | Flight and delivery systems |
 | 2026-12-08 | A | `feature/gameplay` | `0806dfd` | Graybox scene/prefabs builder, debug camera + HUD |
 | 2026-12-08 | A | `feature/gameplay` | `e38b457` | Contract v1.1 |
+| 2026-12-08 | B | `feature/world` | `fe589d0` | Devin B plan and M3 wiring proposals |
+| 2026-12-08 | B | `feature/world` | `5e3dfce` | Village, houses, player visual, atmosphere, UI/audio builders + CC0 assets |
+| 2026-12-08 | B | `feature/world` | `a206685` | M3 gameplay wiring, WorldQA, play-mode E2E tests, WORLD_SETUP.md |
+| 2026-12-08 | B | `feature/world` | `ddb94cb` | WebGL budget import settings, rebuilt Main.unity |
+| 2026-12-08 | B | `feature/world` | `12d8877` | Merge `feature/gameplay` (`88824f4`) |
