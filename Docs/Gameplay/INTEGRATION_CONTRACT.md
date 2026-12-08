@@ -53,6 +53,30 @@ tracking), `FlightSettings`, `FlightModel`, `BoostModel`. Presentation must not 
   trigger colliders. B owns visual children and may animate them freely. Use `IPlayerFlight.BankAngle`
   and `NormalizedSpeed` to drive animation; don't move the root.
 - Forward is +Z. The pivot sits at the sleigh's center.
+- `FlightSettings` defaults:
+
+  | Field | Default | Meaning |
+  |---|---:|---|
+  | `maxSpeed` | 20 | Forward speed in m/s |
+  | `reverseMaxSpeed` | 8 | Reverse speed in m/s |
+  | `acceleration` | 14 | Normal acceleration in m/s² |
+  | `deceleration` | 10 | No-input deceleration in m/s² |
+  | `brakeDeceleration` | 24 | Deceleration when braking against motion in m/s² |
+  | `turnRate` | 90 | Yaw rate in degrees/s |
+  | `maxBankAngle` | 30 | Visual bank limit in degrees |
+  | `bankResponsiveness` | 6 | Exponential response rate in 1/s |
+  | `verticalSpeed` | 9 | Target vertical speed in m/s |
+  | `verticalAcceleration` | 18 | Vertical acceleration in m/s² |
+  | `minAltitude` / `maxAltitude` | 6 / 60 | World-space altitude limits in m |
+  | `boostSpeedMultiplier` | 1.75 | Forward speed multiplier while boosting |
+  | `boostAcceleration` | 30 | Forward boost acceleration in m/s² |
+  | `boostDuration` | 2.5 | Seconds to drain a full charge |
+  | `boostRechargeTime` | 4 | Seconds to recharge empty to full |
+  | `boostCooldown` | 1.5 | Delay before recharge after boost ends |
+
+- Boost starts full. Holding Boost drains charge at `1 / boostDuration` while charge remains and
+  cooldown is zero. Releasing or exhausting charge ends the boost and starts the cooldown; recharge
+  begins after it at `1 / boostRechargeTime`. Boost can be used whenever it becomes ready again.
 - Graybox reference: `Assets/Prefabs/Gameplay/Santa_Graybox.prefab`.
 
 ## 4. House prefab requirements
@@ -182,9 +206,11 @@ A playable scene contains:
   `Awake`.
 - Houses (§4) with unique IDs. The default rules expect 8.
 - A camera. The follow camera belongs to B (Presentation) and uses `SantaRushServices.Player.Transform`.
-  The graybox scene has a simple gameplay follow camera.
+  The graybox scene has a temporary gameplay follow camera and event-driven debug HUD; B replaces
+  both with presentation-owned equivalents.
 - An `EventSystem` with `InputSystemUIInputModule` (B) if there is UI.
-- The scene is listed in Build Settings. `Main.unity` is index 0.
+- The scene is listed in Build Settings. `Gameplay_Graybox.unity` is index 0 for the gameplay
+  validation build.
 - Physics: default layers. The player collider must not be a trigger. Delivery zones must be
   triggers.
 
@@ -207,6 +233,9 @@ Controls (`Flight` map): `Move` (WASD / left stick), `Vertical` (Space = up, Lef
 triggers), `Boost` (Left Shift / gamepad South), `Pause` (Esc / Start), `Confirm` (Enter / East),
 `Restart` (R / Select).
 
+`FlightInput.SetSimulatedInput(move, vertical, boost)` overrides device input for deterministic
+tests; call `ClearSimulatedInput()` to return to the configured action asset or keyboard fallback.
+
 ## 11. Testing
 
 - **In the Unity Editor (6000.3.30f1):** Window → General → Test Runner → run EditMode and PlayMode.
@@ -226,3 +255,5 @@ triggers), `Boost` (Left Shift / gamepad South), `Pause` (Esc / Start), `Confirm
 ## Changelog
 
 - v1 (bootstrap): initial contract.
+- v1.1: document flight tuning and boost behavior, simulated input, and the temporary graybox debug
+  camera/HUD.
