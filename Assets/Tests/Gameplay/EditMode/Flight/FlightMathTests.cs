@@ -123,6 +123,19 @@ namespace SantaRush.Tests.Gameplay
         }
 
         [Test]
+        public void ReleasingForOneTickAllowsBoostToRestartDuringCooldown()
+        {
+            var meter = new BoostMeter(new FlightSettings());
+            meter.Tick(0.5f, true);
+            meter.Tick(0.1f, false);
+
+            meter.Tick(1.5f, true);
+            meter.Tick(0.1f, true);
+
+            Assert.IsTrue(meter.State.IsBoosting);
+        }
+
+        [Test]
         public void TickReportsBoostAndReadyTransitions()
         {
             var meter = new BoostMeter(new FlightSettings());

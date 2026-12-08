@@ -37,13 +37,13 @@ namespace SantaRush.Core
             {
                 if (!wantBoost)
                 {
-                    EndBoost();
+                    EndBoost(false);
                 }
                 else
                 {
                     charge = MathUtil.Clamp01(charge - deltaTime / duration);
                     if (charge <= 0f)
-                        EndBoost();
+                        EndBoost(true);
                 }
             }
             else if (cooldownRemaining > 0f)
@@ -55,7 +55,7 @@ namespace SantaRush.Core
                 isBoosting = true;
                 charge = MathUtil.Clamp01(charge - deltaTime / duration);
                 if (charge <= 0f)
-                    EndBoost();
+                    EndBoost(true);
             }
             else
             {
@@ -74,11 +74,11 @@ namespace SantaRush.Core
             requireRelease = false;
         }
 
-        private void EndBoost()
+        private void EndBoost(bool stillHeld)
         {
             isBoosting = false;
             cooldownRemaining = cooldownDuration;
-            requireRelease = true;
+            requireRelease = stillHeld;
         }
 
         private static class MathUtil
