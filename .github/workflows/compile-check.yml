@@ -1,0 +1,28 @@
+name: Offline Compile Check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  compile-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/santarush-unity/6000.3.30f1
+          key: ${{ runner.os }}-unity-6000.3.30f1-${{ hashFiles('Packages/manifest.json', 'Tools/CompileCheck/fetch_unity.sh') }}
+      - name: Fetch Unity references
+        run: bash Tools/CompileCheck/fetch_unity.sh
+        env:
+          SANTARUSH_FETCH_FROM: tarball
+      - name: Check Unity metadata
+        run: python3 Tools/generate_meta.py --check
+      - name: Compile assemblies
+        run: python3 Tools/CompileCheck/compile_check.py
+      - name: Run offline edit-mode tests
+        run: Tools/CompileCheck/run_tests.sh
