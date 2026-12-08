@@ -94,6 +94,17 @@ namespace SantaRush.Gameplay.Editor
             camera.transform.position = bounds.center + Vector3.up * 125f + Vector3.back * 38f;
             camera.transform.LookAt(bounds.center);
             Capture(camera, ScreenshotPath("overview.png"));
+
+            var house = GameObject.Find("house_03");
+            var deliveryZone = house != null ? house.transform.Find("DeliveryZone") : null;
+            if (deliveryZone == null)
+                throw new InvalidOperationException("DeliveryZone on house_03 was not found in the graybox scene.");
+            var target = player.position + Vector3.up;
+            var direction = (target - deliveryZone.position).normalized;
+            camera.transform.position = deliveryZone.position - direction * 10f;
+            camera.transform.LookAt(target);
+            camera.fieldOfView = 35f;
+            Capture(camera, ScreenshotPath("delivery-zone.png"));
             Debug.Log("Graybox screenshots captured.");
         }
 
@@ -130,7 +141,13 @@ namespace SantaRush.Gameplay.Editor
             material.renderQueue = transparent ? (int)UnityEngine.Rendering.RenderQueue.Transparent : -1;
             material.SetOverrideTag("RenderType", transparent ? "Transparent" : "Opaque");
             if (transparent)
+            {
+                material.SetFloat("_Blend", 0f);
+                material.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                material.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
                 material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                material.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+            }
             else
                 material.DisableKeyword("_SURFACE_TYPE_TRANSPARENT");
             EditorUtility.SetDirty(material);
@@ -157,7 +174,10 @@ namespace SantaRush.Gameplay.Editor
             zoneVisual.name = "ZoneVisual";
             zoneVisual.transform.SetParent(zone.transform, false);
             zoneVisual.transform.localScale = triggerCollider.size;
-            zoneVisual.GetComponent<MeshRenderer>().sharedMaterial = materials.Trigger;
+            var zoneRenderer = zoneVisual.GetComponent<MeshRenderer>();
+            zoneRenderer.sharedMaterial = materials.Trigger;
+            zoneRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            zoneRenderer.receiveShadows = false;
             UnityEngine.Object.DestroyImmediate(zoneVisual.GetComponent<Collider>());
 
             var deliveryPoint = new GameObject("DeliveryPoint");

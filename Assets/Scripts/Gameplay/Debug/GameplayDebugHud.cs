@@ -13,6 +13,7 @@ namespace SantaRush.Gameplay.DebugTools
         private DeliveryProgress progress;
         private BoostState boost;
         private string outcomePrompt;
+        private GUIStyle hudTextStyle;
 
         private void OnEnable()
         {
@@ -40,16 +41,35 @@ namespace SantaRush.Gameplay.DebugTools
                 ? outcomePrompt
                 : state == GameState.Paused ? "Paused — Esc to resume / R to restart" : string.Empty;
 
-            GUI.Label(new Rect(left, top, 420, lineHeight), $"State: {state}");
-            GUI.Label(new Rect(left, top + lineHeight, 420, lineHeight), $"Timer: {time / 60:00}:{time % 60:00}");
-            GUI.Label(new Rect(left, top + lineHeight * 2, 420, lineHeight), $"Deliveries: {progress.Delivered}/{progress.Required}");
-            GUI.Label(new Rect(left, top + lineHeight * 3, 420, lineHeight), boostSource != null
+            var rowCount = 4 + (string.IsNullOrEmpty(message) ? 0 : 1) + (game == null ? 1 : 0);
+            var previousColor = GUI.color;
+            GUI.color = new Color(0f, 0f, 0f, 0.6f);
+            GUI.DrawTexture(new Rect(left - 8, top - 8, 492, rowCount * lineHeight + 16), Texture2D.whiteTexture);
+            GUI.color = Color.white;
+
+            if (hudTextStyle == null)
+            {
+                hudTextStyle = new GUIStyle(GUI.skin.label)
+                {
+                    fontSize = 18,
+                    fontStyle = FontStyle.Bold
+                };
+                hudTextStyle.normal.textColor = Color.white;
+            }
+
+            var row = 0;
+            GUI.Label(new Rect(left, top + lineHeight * row++, 460, lineHeight), $"State: {state}", hudTextStyle);
+            GUI.Label(new Rect(left, top + lineHeight * row++, 460, lineHeight), $"Timer: {time / 60:00}:{time % 60:00}", hudTextStyle);
+            GUI.Label(new Rect(left, top + lineHeight * row++, 460, lineHeight), $"Deliveries: {progress.Delivered}/{progress.Required}", hudTextStyle);
+            GUI.Label(new Rect(left, top + lineHeight * row++, 460, lineHeight), boostSource != null
                 ? $"Boost: {boost.Charge01:P0} {(boost.IsReady ? "Ready" : boost.IsBoosting ? "Boosting" : $"Cooldown {boost.CooldownRemaining:0.0}s")}"
-                : "Boost: unavailable");
+                : "Boost: unavailable", hudTextStyle);
             if (!string.IsNullOrEmpty(message))
-                GUI.Label(new Rect(left, top + lineHeight * 4, 460, lineHeight), message);
+                GUI.Label(new Rect(left, top + lineHeight * row++, 460, lineHeight), message, hudTextStyle);
             if (game == null)
-                GUI.Label(new Rect(left, top + lineHeight * 5, 420, lineHeight), "Game service not registered");
+                GUI.Label(new Rect(left, top + lineHeight * row, 460, lineHeight), "Game service not registered", hudTextStyle);
+
+            GUI.color = previousColor;
         }
 
         private void HandleGameRegistered(ISantaRushGame value)
@@ -68,9 +88,9 @@ namespace SantaRush.Gameplay.DebugTools
             game.DeliveryProgressChanged += HandleProgressChanged;
             game.GameEnded += HandleGameEnded;
             if (state == GameState.Won)
-                outcomePrompt = "Won — press R to restart / Esc pause";
+                outcomePrompt = "Won — press R to play again";
             else if (state == GameState.Lost)
-                outcomePrompt = "Lost — press R to restart / Esc pause";
+                outcomePrompt = "Lost — press R to try again";
             else
                 outcomePrompt = string.Empty;
         }
@@ -100,8 +120,8 @@ namespace SantaRush.Gameplay.DebugTools
         private void HandleGameEnded(GameEndedEvent ended)
         {
             outcomePrompt = ended.Result == GameResult.Won
-                ? "Won — press R to restart / Esc pause"
-                : "Lost — press R to restart / Esc pause";
+                ? "Won — press R to play again"
+                : "Lost — press R to try again";
         }
 
         private void HandleTimerUpdated(TimerUpdate update)
