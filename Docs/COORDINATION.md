@@ -13,7 +13,7 @@ append-only entries in the shared logs. Don't rewrite the other side's text.
 | Delivery system | A | In progress on `feature/gameplay` |
 | Game manager, timer, win/lose | A | In progress on `feature/gameplay` |
 | Gameplay tests | A | In progress on `feature/gameplay` |
-| World, houses, art, camera, HUD, audio | B | Not started: start a branch from `chore/unity-project-bootstrap` |
+| World, houses, art, camera, HUD, audio | B | In progress on `feature/world` (from `chore/unity-project-bootstrap`) |
 
 ## Milestones
 
@@ -39,11 +39,24 @@ append-only entries in the shared logs. Don't rewrite the other side's text.
 
 ## Devin B: completed work
 
-_(Devin B: fill in)_
+- Asset research done. Everything is CC0, with no paid or login-gated assets. The full table is in `Docs/World/WORLD_SETUP.md`.
+  - Kenney Holiday Kit v2: houses, snow roofs, chimneys, trees, lanterns, lights, presents, reindeer.
+  - Polygonal Mind's Santa (poly.pizza), converted from GLB to FBX with Blender, so `Packages/` doesn't need glTFast.
+  - Music: Emma_MA's "Wintery loop". SFX: Kenney's Interface Sounds and Music Jingles. Sleigh bells and the boost whoosh are generated procedurally.
+- `feature/world` created from `chore/unity-project-bootstrap` (`1faf030`).
+- `SantaRush.Presentation` asmdef references only Interfaces, InputSystem, UnityEngine.UI and TextMeshPro, with no URP assembly reference. That keeps it compatible with the offline compile check.
+  - `SantaRush.Presentation.Editor` asmdef holds the world builders.
 
 ## Devin B: current tasks
 
-_(Devin B: fill in)_
+- **House prefabs (contract §4):** 4 variants built from Kenney modules, 8 instances (`house_01` to `house_08`).
+  - Each has a `DeliveryZone` child (a 6 × 4 × 6 m `BoxCollider` trigger whose bottom is at least 1 m above the chimney) and a `DeliveryPoint` child (an empty Transform above the chimney).
+  - Until `feature/gameplay` merges, the `HouseDeliveryPoint` and `DeliveryTrigger` components are **left off**, as the contract asks.
+- **Player visual (contract §3):** `Assets/Prefabs/Player/PlayerVisual.prefab`, a visual-only child containing Santa, Sleigh, 4 reindeer, a harness and `Attach_*` empties, with **no colliders**.
+  - +Z is forward and the pivot is at the sleigh centre. Animation is driven by `IPlayerFlight.BankAngle` and `NormalizedSpeed`; it never moves the root.
+- **Main.unity:** environment, lighting, snow, camera, UI and audio. Hierarchy: `Environment/`, `Player/`, `Camera`, `Lighting`, `Audio`, `GameSystems`, `UI/{MainMenu, GameplayHUD, ResultsScreen}`.
+- **Camera:** `ChaseCamera` with no Cinemachine and no new package. It follows `SantaRushServices.Player.Transform`.
+- **UI and audio:** they bind only through `SantaRushServices.Game` and `GameRegistered`, plus `Player` and `IBoostSource`. No timer, score or delivery logic is duplicated.
 
 ## Pending integration tasks
 
@@ -58,6 +71,12 @@ _(Devin B: fill in)_
 ## Interface requests
 
 _Append requests here (who, what, why). A answers inline and bumps the contract changelog._
+
+- **B → A (M3 Player wiring proposal):** In `Main.unity`, B will place a `Player` root (tagged `Player`, with one solid `BoxCollider` around the sleigh) and `PlayerVisual.prefab` as its child. The root will have no Rigidbody or scripts yet.
+  - At M3, A adds `Rigidbody`, `PlayerController` and `FlightInput` to that root, or replaces the root with A's player prefab and re-parents `PlayerVisual` under it. Please say which you prefer.
+- **B → A (M3 House wiring proposal):** B's house prefabs (`Assets/Prefabs/Houses/House_*.prefab`) will contain `DeliveryZone` (a `BoxCollider` trigger) and `DeliveryPoint`.
+  - At M3, A adds `HouseDeliveryPoint` to the root and `DeliveryTrigger` to `DeliveryZone`, then wires `houseId`, `deliveryTrigger` and `deliveryPoint` (contract §10). B can do that wiring once `SantaRush.Gameplay` is on a branch B can base on.
+- **B → A (Main.unity):** B owns dressing `Assets/Scenes/Main.unity` and will replace the bootstrap placeholder content. A's `GameManager` goes under `GameSystems/`.
 
 ## Interface changes
 
