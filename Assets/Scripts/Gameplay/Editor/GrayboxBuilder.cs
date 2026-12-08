@@ -26,6 +26,12 @@ namespace SantaRush.Gameplay.Editor
         [MenuItem("SantaRush/Build Graybox")]
         public static void Build()
         {
+            if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            {
+                Debug.Log("Graybox build cancelled");
+                return;
+            }
+
             EnsureFolder("Assets/Prefabs");
             EnsureFolder("Assets/Prefabs/Gameplay");
             EnsureFolder(MaterialsFolder);
