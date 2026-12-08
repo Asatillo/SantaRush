@@ -1,0 +1,26 @@
+{
+    "name": "SantaRush.Tests.Gameplay.EditMode",
+    "rootNamespace": "SantaRush.Tests.Gameplay",
+    "references": [
+        "SantaRush.Interfaces",
+        "SantaRush.Core",
+        "SantaRush.Gameplay",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
