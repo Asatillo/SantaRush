@@ -10,6 +10,7 @@ namespace SantaRush.Core
         private float charge = 1f;
         private float cooldownRemaining;
         private bool isBoosting;
+        private bool requireRelease;
 
         public BoostMeter(FlightSettings settings)
         {
@@ -25,6 +26,9 @@ namespace SantaRush.Core
         {
             if (deltaTime <= 0f || float.IsNaN(deltaTime) || float.IsInfinity(deltaTime))
                 return false;
+
+            if (!wantBoost)
+                requireRelease = false;
 
             var wasBoosting = isBoosting;
             var wasReady = State.IsReady;
@@ -46,7 +50,7 @@ namespace SantaRush.Core
             {
                 cooldownRemaining = MathUtil.Max(0f, cooldownRemaining - deltaTime);
             }
-            else if (wantBoost && charge > 0f)
+            else if (wantBoost && !requireRelease && charge > 0f)
             {
                 isBoosting = true;
                 charge = MathUtil.Clamp01(charge - deltaTime / duration);
@@ -67,12 +71,14 @@ namespace SantaRush.Core
             charge = 1f;
             cooldownRemaining = 0f;
             isBoosting = false;
+            requireRelease = false;
         }
 
         private void EndBoost()
         {
             isBoosting = false;
             cooldownRemaining = cooldownDuration;
+            requireRelease = true;
         }
 
         private static class MathUtil

@@ -94,6 +94,35 @@ namespace SantaRush.Tests.Gameplay
         }
 
         [Test]
+        public void HoldingAfterDrainRechargesUntilReleasedAndPressedAgain()
+        {
+            var meter = new BoostMeter(new FlightSettings());
+            meter.Tick(3f, true);
+            meter.Tick(1.5f, true);
+            meter.Tick(4f, true);
+
+            Assert.IsFalse(meter.State.IsBoosting);
+            Assert.AreEqual(1f, meter.State.Charge01, 0.0001f);
+
+            meter.Tick(0.01f, false);
+            meter.Tick(0.1f, true);
+
+            Assert.IsTrue(meter.State.IsBoosting);
+        }
+
+        [Test]
+        public void ReleasingEarlyThenPressingAfterCooldownStartsBoost()
+        {
+            var meter = new BoostMeter(new FlightSettings());
+            meter.Tick(0.5f, true);
+            meter.Tick(0.1f, false);
+            meter.Tick(1.5f, false);
+
+            Assert.IsTrue(meter.Tick(0.1f, true));
+            Assert.IsTrue(meter.State.IsBoosting);
+        }
+
+        [Test]
         public void TickReportsBoostAndReadyTransitions()
         {
             var meter = new BoostMeter(new FlightSettings());

@@ -76,7 +76,8 @@ tracking), `FlightSettings`, `FlightModel`, `BoostModel`. Presentation must not 
 
 - Boost starts full. Holding Boost drains charge at `1 / boostDuration` while charge remains and
   cooldown is zero. Releasing or exhausting charge ends the boost and starts the cooldown; recharge
-  begins after it at `1 / boostRechargeTime`. Boost can be used whenever it becomes ready again.
+  begins after it at `1 / boostRechargeTime`. After a boost ends, release Shift and press again to
+  re-boost.
 - Graybox reference: `Assets/Prefabs/Gameplay/Santa_Graybox.prefab`.
 
 ## 4. House prefab requirements
