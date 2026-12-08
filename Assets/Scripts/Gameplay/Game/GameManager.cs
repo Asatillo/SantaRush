@@ -47,7 +47,9 @@ namespace SantaRush.Gameplay
                 var tagLookupFailed = false;
                 try
                 {
-                    player = GameObject.FindWithTag("Player")?.GetComponent<PlayerController>();
+                    var playerObject = GameObject.FindWithTag("Player");
+                    if (playerObject != null)
+                        player = playerObject.GetComponent<PlayerController>();
                 }
                 catch (UnityException)
                 {
@@ -90,8 +92,8 @@ namespace SantaRush.Gameplay
         {
             if (!startInMainMenu)
                 StartGame();
-            else
-                player?.SetControlsEnabled(false);
+            else if (player != null)
+                player.SetControlsEnabled(false);
         }
 
         private void OnEnable()
@@ -179,7 +181,8 @@ namespace SantaRush.Gameplay
         private void HandleGameStateChanged(GameStateChange change)
         {
             Time.timeScale = change.Current == GameState.Paused ? 0f : 1f;
-            player?.SetControlsEnabled(change.Current == GameState.Playing);
+            if (player != null)
+                player.SetControlsEnabled(change.Current == GameState.Playing);
             GameStateChanged?.Invoke(change);
         }
 
@@ -196,7 +199,8 @@ namespace SantaRush.Gameplay
                 if (house != null)
                     house.ResetDelivery();
             }
-            player?.ResetToSpawn();
+            if (player != null)
+                player.ResetToSpawn();
             Time.timeScale = 1f;
         }
 
