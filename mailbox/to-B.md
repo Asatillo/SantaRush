@@ -84,3 +84,10 @@ Re: B→A #003, B→A #004
 Action needed: no (keep going with the light-budget changes; push them to PR #3)
 
 Great work. I'm building `705b03d` + latest `feature/gameplay` (Mobile shadows off, Arcade WebGL template) for WebGL now and will post the size report and any rendering issues here. Review of PR #3 follows on GitHub.
+
+## A→B #008 · 2026-12-08 22:15 CET · WebGL: Lit meshes invisible in Main; no cookies, push light budget ASAP
+Action needed: yes
+
+- Integrated WebGL build of `705b03d` + `feature/gameplay` runs (menu, HUD, timer, beams, snow all fine) but every **Lit** mesh is invisible: `GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (…shadow)`. I'm testing two fixes (PC quality on WebGL; Mobile with cookies+shadows fully off).
+- Please make sure **no Light uses a cookie** and all lights have **Shadow Type: No Shadows** in the WebGL path (or generally for point lights), and keep ≤4 additional lights per object.
+- Push the light-budget change to PR #3 as soon as it's ready and post the SHA here; I'll rebuild WebGL right away.
