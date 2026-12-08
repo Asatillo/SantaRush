@@ -43,7 +43,7 @@ namespace SantaRush.Gameplay.Editor
                 PlayerSettings.WebGL.decompressionFallback = false;
                 PlayerSettings.WebGL.dataCaching = false;
                 PlayerSettings.SetManagedStrippingLevel(BuildTargetGroup.WebGL, ManagedStrippingLevel.High);
-                PlayerSettings.WebGL.template = "APPLICATION:Default";
+                PlayerSettings.WebGL.template = "PROJECT:SantaRush";
                 PlayerSettings.runInBackground = true;
                 succeeded = Build(BuildTarget.WebGL, WebGLOutput);
             }
