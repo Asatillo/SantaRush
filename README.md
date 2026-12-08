@@ -26,6 +26,8 @@ unity-editor -batchmode -nographics -projectPath . \
   -executeMethod SantaRush.Gameplay.Editor.SantaRushBuild.BuildWindows -quit
 unity-editor -batchmode -nographics -projectPath . \
   -executeMethod SantaRush.Gameplay.Editor.SantaRushBuild.BuildLinux -quit
+unity-editor -batchmode -nographics -projectPath . \
+  -executeMethod SantaRush.Gameplay.Editor.SantaRushBuild.BuildWebGL -quit
 ```
 
 Outputs default to `Builds/Windows/SantaRush.exe` and `Builds/Linux/SantaRush.x86_64`. Pass
@@ -43,7 +45,9 @@ unity-editor -batchmode -nographics -projectPath . \
 
 The Windows build uses
 `unityci/editor:ubuntu-6000.3.30f1-windows-mono-4`; the Linux build uses
-`unityci/editor:ubuntu-6000.3.30f1-base-4`.
+`unityci/editor:ubuntu-6000.3.30f1-base-4`; the static-hosting WebGL build uses the base image
+with the official WebGL module mounted at `/opt/unity/Editor/Data/PlaybackEngines/WebGLSupport`
+and writes uncompressed assets to `Builds/WebGL`.
 
 ## Controls
 
