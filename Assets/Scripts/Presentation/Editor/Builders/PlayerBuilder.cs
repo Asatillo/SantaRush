@@ -217,8 +217,8 @@ namespace SantaRush.Presentation.Editor.Builders
             var light = go.AddComponent<Light>();
             light.type = LightType.Point;
             light.color = new Color(1f, 0.72f, 0.38f);
-            light.range = 6f;
-            light.intensity = 1.5f;
+            light.range = 5f;        // WebGL Forward: <= 4 additional lights per object, keep it local
+            light.intensity = 1.8f;
             light.shadows = LightShadows.None;
             light.renderMode = LightRenderMode.Auto;
         }

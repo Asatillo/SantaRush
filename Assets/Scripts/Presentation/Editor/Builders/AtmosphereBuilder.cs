@@ -595,14 +595,14 @@ namespace SantaRush.Presentation.Editor.Builders
             return BuildUtil.SavePrefab(root, GiftDropPrefabPath);
         }
 
-        /// <summary>Gold ring + green down-arrow (twinkle Steady), additive light beam and a small point light.</summary>
+        /// <summary>Gold ring + green down-arrow (twinkle Steady) and an additive light beam. No point light (WebGL light budget).</summary>
         static GameObject BuildBeaconPrefab()
         {
-            var goldMat = BuildUtil.Material("M_BeaconGold", Gold, null, Gold * 3f, 0.4f);
-            var greenMat = BuildUtil.Material("M_BeaconGreen", Green, null, Green * 3f, 0.4f);
+            var goldMat = BuildUtil.Material("M_BeaconGold", Gold, null, Gold * 4.5f, 0.4f);
+            var greenMat = BuildUtil.Material("M_BeaconGreen", Green, null, Green * 4.5f, 0.4f);
             SetCullOff(goldMat);
             SetCullOff(greenMat);
-            var beamMat = ParticleMaterial("M_BeaconBeam", EnsureBeamTexture(), true, new Color(1f, 0.85f, 0.45f, 0.45f));
+            var beamMat = ParticleMaterial("M_BeaconBeam", EnsureBeamTexture(), true, new Color(1f, 0.85f, 0.45f, 0.55f));
             SetCullOff(beamMat);
 
             var ringMesh = MeshAsset("BeaconRing", BuildTorus);
@@ -614,19 +614,14 @@ namespace SantaRush.Presentation.Editor.Builders
             var arrow = MeshChild(root.transform, "Arrow", arrowMesh, greenMat, Vector3.zero, Quaternion.identity, Vector3.one);
             MeshChild(root.transform, "Beam", beamMesh, beamMat, new Vector3(0f, 0.4f, 0f), Quaternion.identity, new Vector3(1f, 30f, 1f));
 
-            var lightGo = BuildUtil.Child(root.transform, "Glow", new Vector3(0f, 0.8f, 0f));
-            var light = lightGo.AddComponent<Light>();
-            light.type = LightType.Point;
-            light.color = Gold;
-            light.range = 7f;
-            light.intensity = 2.5f;
-            light.shadows = LightShadows.None;
+            // No point light: beacons are spawned over every roof and would blow the WebGL per-object light budget.
+            // The emissive ring/arrow/beam + bloom carry the glow.
 
             var twinkle = root.AddComponent<ChristmasLightsTwinkle>();
             twinkle.renderers = new Renderer[] { ring, arrow };
             twinkle.palette = new[] { Gold, Green };
             twinkle.mode = ChristmasLightsTwinkle.TwinkleMode.Steady;
-            twinkle.emissionIntensity = 3.5f;
+            twinkle.emissionIntensity = 5f;
             twinkle.minBrightness = 0.6f;
             twinkle.twinkleSpeed = 0.8f;
             twinkle.setBaseColor = true;

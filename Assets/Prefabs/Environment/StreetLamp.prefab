@@ -134,8 +134,8 @@ Light:
   serializedVersion: 12
   m_Type: 2
   m_Color: {r: 1, g: 0.7, b: 0.36, a: 1}
-  m_Intensity: 2.5
-  m_Range: 10
+  m_Intensity: 3.8
+  m_Range: 7
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
   m_CookieSize2D: {x: 0.5, y: 0.5}
@@ -201,7 +201,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: SantaRush.Presentation::SantaRush.Presentation.Atmosphere.LightFlicker
   targetLight: {fileID: 3762288168201218128}
-  baseIntensity: 2.5
+  baseIntensity: 3.8
   flickerAmount: 0.08
   flickerSpeed: 2.5
   jitterAmount: 0.04

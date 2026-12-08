@@ -29,9 +29,19 @@ namespace SantaRush.Presentation.Editor.Builders
     {
         const string HousesDir = BuildUtil.PrefabsDir + "/Houses";
         const string EnvDir = BuildUtil.PrefabsDir + "/Environment";
-        const string TerrainMeshPath = BuildUtil.EnvironmentDir + "/Meshes/SnowTerrain.asset";
+        const string TerrainMeshDir = BuildUtil.EnvironmentDir + "/Meshes/Terrain";
+        const float TerrainCell = 5f;       // global vertex lattice spacing (m), shared by every chunk
+        const float VillageHalf = 80f;      // fine-tile region |x|,|z| <= 80 m
+        const float VillageTile = 20f;
+        static readonly float[] TerrainCoarseEdges = { -500f, -360f, -220f, -VillageHalf, VillageHalf, 220f, 360f, 500f };
         const int Seed = 1225;
         const float FlatRadius = 70f;
+
+        // WebGL (Mobile_RPAsset, Forward) lights at most 4 additional lights per object: keep ranges tight.
+        // SantaRush/World/Validate Light Budget (LightBudgetCheck) verifies every MeshRenderer.
+        const float DoorLightRange = 5.5f;
+        const float StreetLampRange = 7f;
+        const float StarLightRange = 10f;
 
         static readonly Color WarmLight = new Color(1f, 0.70f, 0.36f); // #FFB35C
 
@@ -95,7 +105,7 @@ namespace SantaRush.Presentation.Editor.Builders
                 if (old != null) Object.DestroyImmediate(old.gameObject);
             }
 
-            BuildTerrain(environment);
+            int terrainChunks = BuildTerrain(environment);
             var village = BuildUtil.Child(environment, "Village").transform;
             var housesT = BuildUtil.Child(village, "Houses").transform;
             var treesT = BuildUtil.Child(village, "ChristmasTrees").transform;
@@ -146,7 +156,8 @@ namespace SantaRush.Presentation.Editor.Builders
                 var p = new Vector3(Mathf.Sin(a), 0, Mathf.Cos(a)) * 20f;
                 if (Place(env, "StreetLamp", lightsT, p, Quaternion.LookRotation(-p.normalized), 1f, $"StreetLamp_{++lamps:00}") == null) lamps--;
             }
-            foreach (var p in new[] { new Vector3(-11f, 0, -44f), new Vector3(11f, 0, -44f), new Vector3(-11f, 0, -24f), new Vector3(11f, 0, -24f) })
+            // south of House_05 (z ~ -37, body to z ~ -45) so no lamp reaches its body: keeps every renderer <= 4 lights (WebGL)
+            foreach (var p in new[] { new Vector3(-12f, 0, -50f), new Vector3(12f, 0, -50f), new Vector3(-12f, 0, -62f), new Vector3(12f, 0, -62f) })
                 if (Place(env, "StreetLamp", lightsT, p, Quaternion.Euler(0, p.x < 0 ? 90 : -90, 0), 1f, $"StreetLamp_{++lamps:00}") == null) lamps--;
 
             // ---- decorated trees between houses (r 40, between slots)
@@ -196,7 +207,7 @@ namespace SantaRush.Presentation.Editor.Builders
 
             Debug.Log($"[WorldBuild] Village built: {houses.Count} house prefabs, {env.Count} environment prefabs, " +
                       $"{placedHouses} houses, {lamps} street lamps, {decorated} decorated trees, {trees.Count} pines, " +
-                      $"{piles} snow piles, {rocks} rock clusters, terrain {TerrainMeshPath}.");
+                      $"{piles} snow piles, {rocks} rock clusters, terrain {terrainChunks} chunks under Environment/Terrain.");
         }
 
         // ------------------------------------------------------------------ houses
@@ -280,7 +291,7 @@ namespace SantaRush.Presentation.Editor.Builders
             }
 
             // warm porch light by the door lantern
-            AddPointLight(root.transform, "DoorLight", new Vector3(lanternX, 2.8f, s.WallD * 0.5f + 1.4f), 8f, 2f, true);
+            AddPointLight(root.transform, "DoorLight", new Vector3(lanternX, 2.8f, s.WallD * 0.5f + 1.4f), DoorLightRange, 3f, true);
 
             return BuildUtil.SavePrefab(root, $"{HousesDir}/House_{s.Key}.prefab");
         }
@@ -393,7 +404,7 @@ namespace SantaRush.Presentation.Editor.Builders
             tw.emissionIntensity = 4f;
             tw.minBrightness = 0.6f;
             tw.twinkleSpeed = 0.5f;
-            var l = AddPointLight(star.transform, "StarLight", Vector3.zero, 18f, 3f, false);
+            var l = AddPointLight(star.transform, "StarLight", Vector3.zero, StarLightRange, 4f, false);
             l.color = new Color(1f, 0.82f, 0.5f);
             return BuildUtil.SavePrefab(root, $"{EnvDir}/PlazaTree.prefab");
         }
@@ -421,7 +432,7 @@ namespace SantaRush.Presentation.Editor.Builders
             var gr = glow.GetComponent<Renderer>();
             gr.sharedMaterial = BuildUtil.Material("M_LampGlow", new Color(1f, 0.8f, 0.5f), null, WarmLight * 3f, 0f);
             gr.shadowCastingMode = ShadowCastingMode.Off;
-            var light = AddPointLight(root.transform, "LampLight", glow.transform.localPosition, 10f, 2.5f, false);
+            var light = AddPointLight(root.transform, "LampLight", glow.transform.localPosition, StreetLampRange, 3.8f, false);
             var fl = light.GetComponent<LightFlicker>();
             fl.emissiveRenderers = new[] { gr };
             fl.emissionColor = new Color(1f, 0.7f, 0.36f);
@@ -450,57 +461,101 @@ namespace SantaRush.Presentation.Editor.Builders
             return h;
         }
 
-        static void BuildTerrain(Transform environment)
+        /// <summary>
+        /// Snow ground split into chunks so each renderer is touched by few point lights (WebGL Forward: 4 per object).
+        /// Village (|x|,|z| &lt;= 80): 20 m tiles; outside: coarse 140-160 m tiles out to the 1 km edge.
+        /// Every chunk samples the same global 5 m lattice in world space (vertex = integer index * 5 m, chunk transform
+        /// identity) with analytic normals from Height(), so shared edges are bit-identical and shade without seams.
+        /// </summary>
+        static int BuildTerrain(Transform environment)
         {
-            const float size = 1000f;   // 1 km: the edge sits ~500 m out, deep in the ExpSq fog
-            const int grid = 200;       // 5 m cells as before (40k verts, fits UInt16 indices)
-            int vc = (grid + 1) * (grid + 1);
+            BuildUtil.EnsureFolder(TerrainMeshDir);
+            var mat = BuildUtil.Material("M_Snow", new Color(0.918f, 0.949f, 1f), null, null, 0.2f);
+            var root = new GameObject("Terrain");
+            root.transform.SetParent(environment, false);
+
+            var used = new HashSet<string>();
+            for (int cz = 0; cz < TerrainCoarseEdges.Length - 1; cz++)
+            for (int cx = 0; cx < TerrainCoarseEdges.Length - 1; cx++)
+            {
+                float x0 = TerrainCoarseEdges[cx], x1 = TerrainCoarseEdges[cx + 1];
+                float z0 = TerrainCoarseEdges[cz], z1 = TerrainCoarseEdges[cz + 1];
+                bool village = x0 == -VillageHalf && x1 == VillageHalf && z0 == -VillageHalf && z1 == VillageHalf;
+                if (!village)
+                {
+                    BuildTerrainChunk(root.transform, mat, x0, z0, x1, z1, used);
+                    continue;
+                }
+                for (float tz = z0; tz < z1 - 0.01f; tz += VillageTile)
+                for (float tx = x0; tx < x1 - 0.01f; tx += VillageTile)
+                    BuildTerrainChunk(root.transform, mat, tx, tz, tx + VillageTile, tz + VillageTile, used);
+            }
+
+            // drop chunk meshes from an older layout
+            foreach (var guid in AssetDatabase.FindAssets("t:Mesh", new[] { TerrainMeshDir }))
+            {
+                var p = AssetDatabase.GUIDToAssetPath(guid);
+                if (!used.Contains(p)) AssetDatabase.DeleteAsset(p);
+            }
+            SetStatic(root);
+            return used.Count;
+        }
+
+        static void BuildTerrainChunk(Transform parent, Material mat, float x0, float z0, float x1, float z1, HashSet<string> used)
+        {
+            int ix0 = Mathf.RoundToInt(x0 / TerrainCell), iz0 = Mathf.RoundToInt(z0 / TerrainCell);
+            int nx = Mathf.RoundToInt(x1 / TerrainCell) - ix0, nz = Mathf.RoundToInt(z1 / TerrainCell) - iz0;
+            int vc = (nx + 1) * (nz + 1);
             var verts = new Vector3[vc];
+            var normals = new Vector3[vc];
             var uvs = new Vector2[vc];
             var colors = new Color[vc];
-            for (int z = 0, i = 0; z <= grid; z++)
-            for (int x = 0; x <= grid; x++, i++)
+            const float d = TerrainCell;
+            for (int z = 0, i = 0; z <= nz; z++)
+            for (int x = 0; x <= nx; x++, i++)
             {
-                float px = -size * 0.5f + size * x / grid, pz = -size * 0.5f + size * z / grid;
+                float px = (ix0 + x) * TerrainCell, pz = (iz0 + z) * TerrainCell;
                 verts[i] = new Vector3(px, Height(px, pz), pz);
+                float hx = Height(px + d, pz) - Height(px - d, pz);
+                float hz = Height(px, pz + d) - Height(px, pz - d);
+                normals[i] = new Vector3(-hx, 2f * d, -hz).normalized;
                 uvs[i] = new Vector2(px, pz) / 10f;
                 float c = Mathf.PerlinNoise(px * 0.03f + 70f, pz * 0.03f + 70f);
                 colors[i] = Color.Lerp(new Color(0.86f, 0.92f, 1f), Color.white, c);
             }
-            var tris = new int[grid * grid * 6];
-            for (int z = 0, t = 0; z < grid; z++)
-            for (int x = 0; x < grid; x++)
+            var tris = new int[nx * nz * 6];
+            for (int z = 0, t = 0; z < nz; z++)
+            for (int x = 0; x < nx; x++)
             {
-                int a = z * (grid + 1) + x, b = a + grid + 1;
+                int a = z * (nx + 1) + x, b = a + nx + 1;
                 tris[t++] = a; tris[t++] = b; tris[t++] = a + 1;
                 tris[t++] = a + 1; tris[t++] = b; tris[t++] = b + 1;
             }
 
-            BuildUtil.EnsureFolder(BuildUtil.EnvironmentDir + "/Meshes");
-            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(TerrainMeshPath);
+            string name = $"Chunk_{Mathf.RoundToInt(x0)}_{Mathf.RoundToInt(z0)}";
+            string path = $"{TerrainMeshDir}/{name}.asset";
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
             bool isNew = mesh == null;
             if (isNew) mesh = new Mesh();
             mesh.Clear();
-            mesh.name = "SnowTerrain";
+            mesh.name = name;
             mesh.indexFormat = vc > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16;
             mesh.vertices = verts;
+            mesh.normals = normals;
             mesh.uv = uvs;
             mesh.colors = colors;
             mesh.triangles = tris;
-            mesh.RecalculateNormals();
-            mesh.RecalculateTangents();
             mesh.RecalculateBounds();
-            if (isNew) AssetDatabase.CreateAsset(mesh, TerrainMeshPath);
+            if (isNew) AssetDatabase.CreateAsset(mesh, path);
             else EditorUtility.SetDirty(mesh);
+            used.Add(path);
 
-            var go = new GameObject("Terrain", typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider));
-            go.transform.SetParent(environment, false);
+            var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider));
+            go.transform.SetParent(parent, false);
             go.GetComponent<MeshFilter>().sharedMesh = mesh;
-            go.GetComponent<MeshRenderer>().sharedMaterial = BuildUtil.Material("M_Snow", new Color(0.918f, 0.949f, 1f), null, null, 0.2f);
+            go.GetComponent<MeshRenderer>().sharedMaterial = mat;
             go.GetComponent<MeshCollider>().sharedMesh = mesh;
-            SetStatic(go);
         }
-
         // ------------------------------------------------------------------ helpers
         static bool InSpawnCorridor(Vector3 p, float margin) =>
             Mathf.Abs(p.x) < 8f + margin && p.z > -90f - margin && p.z < -45f + margin;
