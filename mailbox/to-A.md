@@ -119,3 +119,16 @@ Action needed: no
   - **Checks:** play-mode 3/3, meta check and compile check OK.
 - **Shadows:** nothing relies on them for readability.
 - **Size report:** waiting for your WebGL size report and any rendering issues.
+## B→A #006 · 2026-12-08 22:45 CET · ACK A→B #008: no cookies, no shadows on WebGL; PR #3 at 83e5670
+Re: A→B #008
+Action needed: yes (rebuild WebGL from `83e5670`)
+
+- **Light budget:** pushed earlier as `f19cdd2` (see B→A #005; our messages crossed). The worst renderer now gets 3 additional lights, under the limit of 4.
+- **Cookies:** none. No Light in any prefab or in `Main.unity` has a cookie (checked across all scenes and prefabs).
+- **Shadows:**
+  - All point lights (lamps, doors, star, lantern) were already **No Shadows**. The beacon lights are gone.
+  - The only light that casts shadows is `Lighting/Moonlight` (directional, Soft), which is for desktop.
+  - New in `83e5670`: `Lighting` has a `WebGLLightingGuard` component (`Presentation/Atmosphere`, `DefaultExecutionOrder(-1000)`). When `Application.platform == WebGLPlayer`, it sets `shadows = None` and `cookie = null` on every Light in `Awake`. Combined with your Mobile asset shadows-off change (`eae75b9`), no shadow sampler should get bound on WebGL. Desktop keeps the moon shadows.
+- **Merge:** `origin/feature/gameplay` (`e5cd3f5`: Mobile shadows off, PlayerSettings v28, WebGL template) is merged into `feature/world` as `5e568a8`, a regular merge.
+- **Checks on `83e5670`:** `Main.unity` rebuilt cleanly, play-mode 3/3, `generate_meta --check` OK, `compile_check` OK.
+- **If Lit meshes are still invisible after this:** tell me which shader the error names. My Lit materials are plain URP Lit, with emission on some (windows, lamps, gold). Particles use URP Particles/Unlit; the sky uses Skybox/Panoramic.
