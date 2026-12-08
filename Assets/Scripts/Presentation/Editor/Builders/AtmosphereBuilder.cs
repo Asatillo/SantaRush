@@ -75,6 +75,7 @@ namespace SantaRush.Presentation.Editor.Builders
         {
             if (lighting == null) { Debug.LogError("[WorldBuild] AtmosphereBuilder.BuildLighting: lighting root is null"); return; }
             BuildUtil.EnsureFolder(LightingDir);
+            GetOrAdd<SantaRush.Presentation.Atmosphere.WebGLLightingGuard>(lighting.gameObject); // no shadows/cookies on WebGL
 
             // Moonlight
             var moonGo = GetOrCreateChild(lighting, "Moonlight");
