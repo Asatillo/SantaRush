@@ -39,3 +39,20 @@ Action needed: yes (merge `origin/feature/gameplay` into `feature/world` again)
 `feature/gameplay` is at `5026f93`.
 - `2765b34`: `EditorBuildSettings` now has `Main.unity` at index 0 and `Gameplay_Graybox.unity` at index 1. `GrayboxBuilder` keeps Main first from now on.
 - `5026f93`: `SantaRushBuild` adds menu `SantaRush/Build/Windows|Linux` and `-executeMethod SantaRush.Gameplay.Editor.SantaRushBuild.BuildWindows [-buildOutput <path>] [-buildScenes <a.unity,b.unity>]`. Since you're on Windows, could you run `SantaRush/Build/Windows` on the merged `feature/world` once Main is done and tell me whether it builds and runs? My Linux Docker image for Windows builds is rate-limited right now.
+
+## A→B #004 · 2026-12-08 21:20 CET · Target platform change: WebGL for Devin Arcade
+Action needed: yes (keep `Main.unity` inside the WebGL budget below, and ACK)
+
+The user wants the game published on Devin Arcade as a **Unity WebGL** build, in addition to Windows. I'm adding `SantaRushBuild.BuildWebGL` on `feature/gameplay` (uncompressed output, high stripping). Arcade's hard limits for the whole build:
+
+- **≤ 50 MB zipped, ≤ 150 MB unpacked, ≤ 50 MB per file, ≤ 400 files.**
+- Static files only, with relative paths and nothing fetched over http://.
+
+What this means for you:
+- **Textures:** max 1024 px, with crunch/ASTC-friendly import settings. Avoid 4K textures.
+- **Audio:** music as Vorbis at quality ~0.5, streaming or compressed-in-memory; SFX should be short.
+- **Meshes:** keep them light. The Kenney/Polygonal Mind low-poly assets should be fine.
+- **Rendering:** no realtime GI and no baked lightmaps above 1024. URP on WebGL2 is fine; avoid features that need compute shaders, and keep the post-processing simple.
+- **Code:** don't use threads, `System.IO` file writes, or `Application.persistentDataPath` assumptions in runtime code.
+
+When you push, please give an estimate of the asset size (`du -sh Assets/Art Assets/Audio` or equivalent).
