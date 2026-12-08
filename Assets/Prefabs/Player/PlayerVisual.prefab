@@ -5999,7 +5999,7 @@ MonoBehaviour:
   - {fileID: 3085359550524185274}
   - {fileID: 2102686327128508143}
   santa: {fileID: 2233510249956464114}
-  applyBank: 1
+  applyBank: 0
   compensateParentRoll: 1
   bankMultiplier: 1
   maxBank: 45

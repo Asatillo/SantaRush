@@ -243,6 +243,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4941096043996324302}
   - component: {fileID: 978935869402731281}
+  - component: {fileID: 2544069783518859848}
   m_Layer: 0
   m_Name: DeliveryZone
   m_TagString: Untagged
@@ -286,6 +287,18 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 10, y: 4, z: 8}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &2544069783518859848
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1223672013356019927}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3956ada75c4843668b99ebfa25f04342, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SantaRush.Gameplay::SantaRush.Gameplay.DeliveryTrigger
 --- !u!1 &1637041264629595053
 GameObject:
   m_ObjectHideFlags: 0
@@ -326,6 +339,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1344594772668902769}
+  - component: {fileID: 288841259727147204}
   m_Layer: 0
   m_Name: House_D
   m_TagString: Untagged
@@ -355,6 +369,21 @@ Transform:
   - {fileID: 5349349983008178190}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &288841259727147204
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2764819094290891782}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea3b7294bd0448cfbb309980bafbfe61, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SantaRush.Gameplay::SantaRush.Gameplay.HouseDeliveryPoint
+  houseId: 
+  deliveryTrigger: {fileID: 978935869402731281}
+  deliveryPoint: {fileID: 3180285406619320697}
 --- !u!1 &4696029574562908030
 GameObject:
   m_ObjectHideFlags: 0

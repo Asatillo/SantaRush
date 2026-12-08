@@ -1,3 +1,4 @@
+using SantaRush.Gameplay;
 using SantaRush.Presentation.Editor.Builders;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -47,7 +48,14 @@ namespace SantaRush.Presentation.Editor
             var audio = new GameObject("Audio").transform;
             UIBuilder.BuildAudio(audio);
 
-            new GameObject("GameSystems");
+            var gameSystems = new GameObject("GameSystems").transform;
+            var manager = BuildUtil.Child(gameSystems, "GameManager").AddComponent<GameManager>();
+            var managerSo = new SerializedObject(manager);
+            managerSo.FindProperty("player").objectReferenceValue = player.GetComponent<PlayerController>();
+            managerSo.FindProperty("inputActions").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<UnityEngine.InputSystem.InputActionAsset>(PlayerBuilder.InputActionsPath);
+            managerSo.FindProperty("startInMainMenu").boolValue = true;
+            managerSo.ApplyModifiedPropertiesWithoutUndo();
 
             var ui = new GameObject("UI").transform;
             UIBuilder.BuildUI(ui);

@@ -1,5 +1,6 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.IO;
+using SantaRush.Gameplay;
 using SantaRush.Presentation.Player;
 using SantaRush.Presentation.VFX;
 using UnityEditor;
@@ -38,6 +39,7 @@ namespace SantaRush.Presentation.Editor.Builders
         public const string ParticleSoftMaterial = "M_ParticleSoft";   // alpha blended (shared, safe for smoke etc.)
         public const string ParticleGlowMaterial = "M_ParticleGlow";   // additive (sleigh magic dust / boost / runners)
 
+        public const string InputActionsPath = "Assets/Settings/InputSystem_Actions.inputactions";
         public static readonly Vector3 SpawnPosition = new Vector3(0f, 15f, -70f);
         static readonly Vector3 FallbackColliderSize = new Vector3(1.8f, 1.8f, 3.7f);
         static readonly string[] ReindeerNames = { "Reindeer_FL", "Reindeer_FR", "Reindeer_BL", "Reindeer_BR" };
@@ -131,6 +133,8 @@ namespace SantaRush.Presentation.Editor.Builders
             anim.sparkleTrail = sparkle;
             anim.boostTrail = boost;
             anim.runnerTrails = runners;
+            // PlayerController banks the PlayerVisual root (bankPivot); the animator only adds pitch/hover/secondary motion.
+            anim.applyBank = false;
             // Harness is a single static mesh: keep the reindeer bob small so straps stay visually attached.
             anim.reindeerIdleBob = 0.035f;
             anim.reindeerGallopBob = 0.08f;
@@ -266,6 +270,21 @@ namespace SantaRush.Presentation.Editor.Builders
                     Mathf.Max(b.size.y + 0.05f, 1.6f),
                     Mathf.Max(b.size.z + 0.07f, 3.2f));
             }
+
+            // Gameplay components (INTEGRATION_CONTRACT section 3; agreed with Devin A in COORDINATION.md).
+            var inputActions = AssetDatabase.LoadAssetAtPath<UnityEngine.InputSystem.InputActionAsset>(InputActionsPath);
+            if (inputActions == null) Debug.LogError($"[WorldBuild] Missing input actions at {InputActionsPath}");
+            if (player.GetComponent<Rigidbody>() == null) player.AddComponent<Rigidbody>();
+            var controller = player.GetComponent<PlayerController>();
+            if (controller == null) controller = player.AddComponent<PlayerController>();
+            var controllerSo = new SerializedObject(controller);
+            controllerSo.FindProperty("bankPivot").objectReferenceValue = visual != null ? visual.transform : null;
+            controllerSo.ApplyModifiedPropertiesWithoutUndo();
+            var flightInput = player.GetComponent<FlightInput>();
+            if (flightInput == null) flightInput = player.AddComponent<FlightInput>();
+            var inputSo = new SerializedObject(flightInput);
+            inputSo.FindProperty("inputActions").objectReferenceValue = inputActions;
+            inputSo.ApplyModifiedPropertiesWithoutUndo();
             return player;
         }
 

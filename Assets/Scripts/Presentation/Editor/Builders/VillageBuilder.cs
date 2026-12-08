@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using SantaRush.Presentation.Atmosphere;
 using SantaRush.Presentation.VFX;
+using SantaRush.Gameplay;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -18,7 +19,7 @@ namespace SantaRush.Presentation.Editor.Builders
     /// +- DeliveryZone     (BoxCollider isTrigger, bottom 1.5 m above the ridge)
     /// +- ChimneySmoke[_n] (ParticleSystem, ParticleFactory.ConfigureChimneySmoke)
     /// +- DoorLight        (warm point light + LightFlicker)
-    /// HouseDeliveryPoint / DeliveryTrigger are added later by Gameplay (INTEGRATION_CONTRACT section 4, COORDINATION.md).
+    /// HouseDeliveryPoint (root) and DeliveryTrigger (DeliveryZone) per INTEGRATION_CONTRACT section 4; houseId house_01..08 is set on scene instances.
     ///
     /// Unity-local house metrics come from Docs/World/house_metrics.json:
     /// unity = (-blender.x, blender.z, -blender.y). A mesh probe checks the chimney X sign at build time
@@ -112,7 +113,15 @@ namespace SantaRush.Presentation.Editor.Builders
                 if (!houses.TryGetValue(HouseVariants[i], out var prefab)) continue;
                 var rot = Quaternion.LookRotation(new Vector3(-pos.x, 0f, -pos.z).normalized, Vector3.up);
                 var h = Place(prefab, housesT, pos, rot, 1f, $"House_{i + 1:00}");
-                if (h != null) placedHouses++;
+                if (h == null) continue;
+                var hdp = h.GetComponent<HouseDeliveryPoint>();
+                if (hdp != null)
+                {
+                    var so = new SerializedObject(hdp);
+                    so.FindProperty("houseId").stringValue = $"house_{i + 1:00}";
+                    so.ApplyModifiedPropertiesWithoutUndo();
+                }
+                placedHouses++;
             }
 
             // ---- plaza
@@ -251,7 +260,7 @@ namespace SantaRush.Presentation.Editor.Builders
             }
             SetStatic(cols);
 
-            // delivery anchors (gameplay components are added by Gameplay later)
+            // delivery anchors + gameplay components (INTEGRATION_CONTRACT section 4; ids are set per scene instance)
             BuildUtil.Child(root.transform, "DeliveryPoint", chimneys[0] + Vector3.up * 1f);
             var top = Mathf.Max(s.Ridge, b.max.y);
             foreach (var c in chimneys) top = Mathf.Max(top, c.y);
@@ -259,6 +268,8 @@ namespace SantaRush.Presentation.Editor.Builders
                 new Vector3(zoneXZ.x, top + 1.5f + s.ZoneSize.y * 0.5f, zoneXZ.y)).AddComponent<BoxCollider>();
             zone.isTrigger = true;
             zone.size = s.ZoneSize;
+            zone.gameObject.AddComponent<DeliveryTrigger>();
+            root.AddComponent<HouseDeliveryPoint>().Configure("", zone, root.transform.Find("DeliveryPoint"));
 
             // chimney smoke
             var smokeMat = PlayerBuilder.ParticleMaterial(PlayerBuilder.ParticleSoftMaterial, false);
@@ -426,13 +437,23 @@ namespace SantaRush.Presentation.Editor.Builders
             if (t <= 0f) return 0f;
             float n = Mathf.PerlinNoise(x * 0.018f + 31.7f, z * 0.018f + 11.3f) * 0.7f
                     + Mathf.PerlinNoise(x * 0.05f + 5.1f, z * 0.05f + 9.4f) * 0.3f;
-            return t * 1.5f * Mathf.Clamp01(n);
+            float h = t * 1.5f * Mathf.Clamp01(n);
+            // far rolling hills (r > 140 m, beyond the pine ring): rise gently towards the 1 km edge so the
+            // ground meets the fog well before the mesh ends and the border is never seen from altitude.
+            float far = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(140f, 450f, r));
+            if (far > 0f)
+            {
+                float fn = Mathf.PerlinNoise(x * 0.006f + 3.3f, z * 0.006f + 47.1f) * 0.75f
+                         + Mathf.PerlinNoise(x * 0.017f + 81.2f, z * 0.017f + 2.6f) * 0.25f;
+                h += far * (6f + 22f * fn);
+            }
+            return h;
         }
 
         static void BuildTerrain(Transform environment)
         {
-            const float size = 300f;
-            const int grid = 60;
+            const float size = 1000f;   // 1 km: the edge sits ~500 m out, deep in the ExpSq fog
+            const int grid = 200;       // 5 m cells as before (40k verts, fits UInt16 indices)
             int vc = (grid + 1) * (grid + 1);
             var verts = new Vector3[vc];
             var uvs = new Vector2[vc];

@@ -4,6 +4,7 @@
     "references": [
         "SantaRush.Interfaces",
         "SantaRush.Presentation",
+        "SantaRush.Gameplay",
         "Unity.InputSystem",
         "UnityEngine.UI",
         "Unity.TextMeshPro"
