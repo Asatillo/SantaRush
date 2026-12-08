@@ -16,6 +16,45 @@ countdown runs out. There's no landing; it's an arcade game, not a flight simula
 4. Open `Assets/Scenes/Main.unity`, or `Assets/Scenes/Gameplay_Graybox.unity` for the gameplay
    test scene, and press Play.
 
+## Building
+
+Use **SantaRush → Build → Windows** or **SantaRush → Build → Linux** in the Editor. Both methods
+build the enabled scenes in Editor Build Settings. Batch builds can be run with:
+
+```bash
+unity-editor -batchmode -nographics -projectPath . \
+  -executeMethod SantaRush.Gameplay.Editor.SantaRushBuild.BuildWindows -quit
+unity-editor -batchmode -nographics -projectPath . \
+  -executeMethod SantaRush.Gameplay.Editor.SantaRushBuild.BuildLinux -quit
+unity-editor -batchmode -nographics -projectPath . \
+  -executeMethod SantaRush.Gameplay.Editor.SantaRushBuild.BuildWebGL -quit
+```
+
+Outputs default to `Builds/Windows/SantaRush.exe` and `Builds/Linux/SantaRush.x86_64`. Pass
+`-buildOutput <path>` to override the output file. By default, builds use the enabled scenes in
+Editor Build Settings. Pass `-buildScenes <scene path> [<scene path>...]` to select scenes
+explicitly; comma-separated paths are also accepted. For a playable graybox build while `Main.unity`
+is still a placeholder, run:
+
+```bash
+unity-editor -batchmode -nographics -projectPath . \
+  -executeMethod SantaRush.Gameplay.Editor.SantaRushBuild.BuildWindows \
+  -buildScenes Assets/Scenes/Gameplay_Graybox.unity \
+  -buildOutput /out/build-win/SantaRush.exe -quit
+```
+
+The Windows build uses
+`unityci/editor:ubuntu-6000.3.30f1-windows-mono-4`; the Linux build uses
+`unityci/editor:ubuntu-6000.3.30f1-base-4`; the static-hosting WebGL build uses the base image
+with the official WebGL module mounted at `/opt/unity/Editor/Data/PlaybackEngines/WebGLSupport`
+and writes Gzip-compressed `.unityweb` assets to `Builds/WebGL`, using JavaScript decompression
+fallback for hosts without `Content-Encoding` headers. For Arcade, keep the ZIP store-only; do not
+deflate the already compressed player assets:
+
+```bash
+cd Builds/WebGL && zip -0 -X -qr ../SantaRush-WebGL.zip .
+```
+
 ## Controls
 
 | Action | Keyboard | Gamepad |

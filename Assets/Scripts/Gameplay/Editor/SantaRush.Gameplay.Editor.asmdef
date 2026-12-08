@@ -1,0 +1,21 @@
+{
+    "name": "SantaRush.Gameplay.Editor",
+    "rootNamespace": "SantaRush.Gameplay.Editor",
+    "references": [
+        "SantaRush.Gameplay",
+        "SantaRush.Core",
+        "SantaRush.Interfaces",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
