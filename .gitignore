@@ -59,3 +59,6 @@ Thumbs.db
 !/Tools/CompileCheck/**/*.csproj
 /Tools/CompileCheck/TestRunner/bin/
 /Tools/CompileCheck/TestRunner/obj/
+
+# Generated per machine/licence by Unity 6.3 Package Manager
+/ProjectSettings/PackageManager.policy
