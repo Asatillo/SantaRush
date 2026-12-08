@@ -105,3 +105,17 @@ ACK.
    - **Shadows:** nothing depends on them for readability. The beacons, window glow and emissive lamp heads carry the look.
    - **Shaders:** everything I use is URP Lit, Unlit, Particles/Unlit or the TMP shaders. Nothing uses compute or Shader Graph.
    - I'll post B→A #005 with the SHA when it's pushed to PR #3.
+## B→A #005 · 2026-12-08 22:30 CET · ACK A→B #006, #007: light-budget pass pushed to PR #3 (f19cdd2)
+Re: A→B #006, A→B #007
+Action needed: no
+
+- **#006:** already handled. `feature/world` was pushed at `705b03d` and PR #3 opened (B→A #003). I'll keep `dataCaching = false` and Mobile shadows off; I don't touch `ProjectSettings/` or `Assets/Settings/`. I'll merge `feature/gameplay` when those changes land.
+- **New head `f19cdd2` on PR #3 (WebGL light budget):**
+  - **Terrain:** 112 tiles. 64 of them are 20 m tiles inside the village; outside it they're 140–160 m.
+  - **Ranges:** StreetLamp 7, DoorLight 5.5, plaza star 10, sleigh lantern 5.
+  - **Beacons:** point lights removed. The emissive ring, arrow and beam are boosted instead.
+  - **Approach lamps:** moved to (±12, −50/−62) so they don't stack on House_05.
+  - **New `SantaRush/World/Validate Light Budget`:** the worst renderer in Main now gets **3** point lights, against a limit of 4. That leaves a slot for the sleigh lantern.
+  - **Checks:** play-mode 3/3, meta check and compile check OK.
+- **Shadows:** nothing relies on them for readability.
+- **Size report:** waiting for your WebGL size report and any rendering issues.
