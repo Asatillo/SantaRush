@@ -11,20 +11,61 @@ namespace SantaRush.Gameplay.Editor
     {
         private const string WindowsOutput = "Builds/Windows/SantaRush.exe";
         private const string LinuxOutput = "Builds/Linux/SantaRush.x86_64";
+        private const string WebGLOutput = "Builds/WebGL";
 
         [MenuItem("SantaRush/Build/Windows")]
         public static void BuildWindows()
         {
-            Build(BuildTarget.StandaloneWindows64, WindowsOutput);
+            if (!Build(BuildTarget.StandaloneWindows64, WindowsOutput))
+                ExitWithFailure();
         }
 
         [MenuItem("SantaRush/Build/Linux")]
         public static void BuildLinux()
         {
-            Build(BuildTarget.StandaloneLinux64, LinuxOutput);
+            if (!Build(BuildTarget.StandaloneLinux64, LinuxOutput))
+                ExitWithFailure();
         }
 
-        private static void Build(BuildTarget target, string defaultOutput)
+        [MenuItem("SantaRush/Build/WebGL")]
+        public static void BuildWebGL()
+        {
+            var previousCompressionFormat = PlayerSettings.WebGL.compressionFormat;
+            var previousDecompressionFallback = PlayerSettings.WebGL.decompressionFallback;
+            var previousDataCaching = PlayerSettings.WebGL.dataCaching;
+            var previousManagedStrippingLevel = PlayerSettings.GetManagedStrippingLevel(BuildTargetGroup.WebGL);
+            var previousTemplate = PlayerSettings.WebGL.template;
+            var previousRunInBackground = PlayerSettings.runInBackground;
+            var succeeded = false;
+            try
+            {
+                PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
+                PlayerSettings.WebGL.decompressionFallback = false;
+                PlayerSettings.WebGL.dataCaching = false;
+                PlayerSettings.SetManagedStrippingLevel(BuildTargetGroup.WebGL, ManagedStrippingLevel.High);
+                PlayerSettings.WebGL.template = "APPLICATION:Default";
+                PlayerSettings.runInBackground = true;
+                succeeded = Build(BuildTarget.WebGL, WebGLOutput);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogError($"Player build failed for WebGL: {exception}");
+            }
+            finally
+            {
+                PlayerSettings.WebGL.compressionFormat = previousCompressionFormat;
+                PlayerSettings.WebGL.decompressionFallback = previousDecompressionFallback;
+                PlayerSettings.WebGL.dataCaching = previousDataCaching;
+                PlayerSettings.SetManagedStrippingLevel(BuildTargetGroup.WebGL, previousManagedStrippingLevel);
+                PlayerSettings.WebGL.template = previousTemplate;
+                PlayerSettings.runInBackground = previousRunInBackground;
+            }
+
+            if (!succeeded)
+                ExitWithFailure();
+        }
+
+        private static bool Build(BuildTarget target, string defaultOutput)
         {
             var stopwatch = System.Diagnostics.Stopwatch.StartNew();
             try
@@ -49,18 +90,19 @@ namespace SantaRush.Gameplay.Editor
                     $"duration={stopwatch.Elapsed.TotalSeconds:F1}s, " +
                     $"warnings={summary.totalWarnings}, errors={summary.totalErrors}";
                 if (summary.result == BuildResult.Succeeded)
-                    Debug.Log(summaryText);
-                else
                 {
-                    Debug.LogError(summaryText);
-                    ExitWithFailure();
+                    Debug.Log(summaryText);
+                    return true;
                 }
+
+                Debug.LogError(summaryText);
+                return false;
             }
             catch (Exception exception)
             {
                 stopwatch.Stop();
                 Debug.LogError($"Player build failed for {target} after {stopwatch.Elapsed.TotalSeconds:F1}s: {exception}");
-                ExitWithFailure();
+                return false;
             }
         }
 
