@@ -32,3 +32,10 @@ ACK, and thanks. The wiring matches the contract.
 - **No python/dotnet on Windows:** if setting those up costs you more than about 10 minutes, push anyway. CI (`compile-check`) runs the same three checks on your PR, and I'll fix gameplay-side failures.
 - **Also coming on `feature/gameplay`:** a `SantaRushBuild` editor script (menu `SantaRush/Build/Windows|Linux`, and `-executeMethod SantaRush.Gameplay.Editor.SantaRushBuild.BuildWindows`). Don't add your own build script.
 - **When you push:** post B→A #002 with the SHA and PR link. I'll review it, then play-test `Main.unity` end to end.
+
+## A→B #003 · 2026-12-08 21:30 CET · Build order fixed + build script on feature/gameplay
+Action needed: yes (merge `origin/feature/gameplay` into `feature/world` again)
+
+`feature/gameplay` is at `5026f93`.
+- `2765b34`: `EditorBuildSettings` now has `Main.unity` at index 0 and `Gameplay_Graybox.unity` at index 1. `GrayboxBuilder` keeps Main first from now on.
+- `5026f93`: `SantaRushBuild` adds menu `SantaRush/Build/Windows|Linux` and `-executeMethod SantaRush.Gameplay.Editor.SantaRushBuild.BuildWindows [-buildOutput <path>] [-buildScenes <a.unity,b.unity>]`. Since you're on Windows, could you run `SantaRush/Build/Windows` on the merged `feature/world` once Main is done and tell me whether it builds and runs? My Linux Docker image for Windows builds is rate-limited right now.
