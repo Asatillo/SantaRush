@@ -19,6 +19,7 @@ namespace SantaRush.Gameplay.Editor
         private const string HousePrefabPath = "Assets/Prefabs/Gameplay/House_Graybox.prefab";
         private const string SantaPrefabPath = "Assets/Prefabs/Gameplay/Santa_Graybox.prefab";
         private const string ScenePath = "Assets/Scenes/Gameplay_Graybox.unity";
+        private const string MainScenePath = "Assets/Scenes/Main.unity";
         private const string InputActionsPath = "Assets/Settings/InputSystem_Actions.inputactions";
         private const float HouseHighestLocalY = 10.2f;
         private const float ZoneHalfHeight = 2f;
@@ -319,7 +320,7 @@ namespace SantaRush.Gameplay.Editor
             managerSerialized.ApplyModifiedPropertiesWithoutUndo();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
-            SetBuildSettingsSceneFirst(ScenePath);
+            EnsureBuildSettingsScene(ScenePath);
         }
 
         private static GameObject CreateCube(string name, Transform parent, Vector3 localPosition, Vector3 localScale, Quaternion localRotation, Material material, bool solidCollider)
@@ -336,12 +337,17 @@ namespace SantaRush.Gameplay.Editor
             return cube;
         }
 
-        private static void SetBuildSettingsSceneFirst(string path)
+        private static void EnsureBuildSettingsScene(string path)
         {
-            var scenes = new List<EditorBuildSettingsScene> { new EditorBuildSettingsScene(path, true) };
-            foreach (var scene in EditorBuildSettings.scenes)
+            var existingScenes = EditorBuildSettings.scenes;
+            var scenes = new List<EditorBuildSettingsScene>();
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(MainScenePath) != null)
+                scenes.Add(new EditorBuildSettingsScene(MainScenePath, true));
+            scenes.Add(new EditorBuildSettingsScene(path, true));
+            foreach (var scene in existingScenes)
             {
-                if (!string.Equals(scene.path, path, StringComparison.Ordinal))
+                if (!string.Equals(scene.path, MainScenePath, StringComparison.Ordinal) &&
+                    !string.Equals(scene.path, path, StringComparison.Ordinal))
                     scenes.Add(scene);
             }
             EditorBuildSettings.scenes = scenes.ToArray();
