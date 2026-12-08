@@ -18,7 +18,9 @@ if [[ "$FETCH_FROM" != "auto" && "$FETCH_FROM" != "docker" && "$FETCH_FROM" != "
 fi
 
 if [[ -f "$CACHE/.complete" ]]; then echo "Unity reference cache ready: $CACHE"; exit 0; fi
-rm -rf "$CACHE" && mkdir -p "$CACHE/BuiltInPackages" "$CACHE/packages"
+# Only remove what this script creates; SANTARUSH_UNITY_CACHE may point at a shared folder.
+rm -rf "$CACHE/Managed" "$CACHE/NetStandard" "$CACHE/BuiltInPackages" "$CACHE/packages" "$CACHE/.extract"
+mkdir -p "$CACHE/BuiltInPackages" "$CACHE/packages"
 
 if [[ "$FETCH_FROM" != "tarball" ]] && command -v docker >/dev/null && docker image inspect "$IMAGE" >/dev/null 2>&1; then
   echo "Extracting from docker image $IMAGE"
@@ -37,8 +39,10 @@ else
   echo "Streaming $URL (≈4.5 GB download, only reference assemblies are kept)"
   pats=("Editor/Data/Managed/*" "Editor/Data/NetStandard/*")
   for p in "${PKGS[@]}"; do pats+=("Editor/Data/Resources/PackageManager/BuiltInPackages/$p/*"); done
+  wild=()
+  if tar --version 2>/dev/null | grep -q "GNU tar"; then wild=(--wildcards); fi  # bsdtar (macOS) matches globs by default
   tmp="$CACHE/.extract" && mkdir -p "$tmp"
-  curl -fsSL --retry 3 "$URL" | tar -xJ -C "$tmp" --wildcards "${pats[@]}" --exclude='*.pdb' --exclude='*.xml'
+  curl -fsSL --retry 3 "$URL" | tar -xJ -C "$tmp" ${wild[@]+"${wild[@]}"} "${pats[@]}" --exclude='*.pdb' --exclude='*.xml'
   mv "$tmp/Editor/Data/Managed" "$CACHE/Managed"
   mv "$tmp/Editor/Data/NetStandard" "$CACHE/NetStandard"
   for p in "${PKGS[@]}"; do mv "$tmp/Editor/Data/Resources/PackageManager/BuiltInPackages/$p" "$CACHE/BuiltInPackages/$p"; done
