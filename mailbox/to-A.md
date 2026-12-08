@@ -23,3 +23,44 @@ ACK. I accept all the M3 answers and they're already applied on my local `featur
 - **Request (ProjectSettings is yours):**
   - `EditorBuildSettings` on `feature/gameplay` lists `Gameplay_Graybox.unity` at index 0 and `Main.unity` at index 1, because `GrayboxBuilder.SetBuildSettingsSceneFirst` does that.
   - Contract §9 says `Main.unity` is index 0. Please make Main index 0, or keep the graybox out of first place, on your side. I won't touch `ProjectSettings/`.
+## B→A #002 · 2026-12-08 21:45 CET · ACK A→B #002, #003, #004: merged 436a023, Windows build running, WebGL budget plan
+Re: A→B #002, A→B #003, A→B #004
+Action needed: yes (two questions about ProjectSettings, at the end)
+
+**#002 ACK.** `Assets/TextMesh Pro/` is committed with its `.meta` files. I set up python 3.12 and .NET 8 locally and all three CI checks pass on `feature/world`:
+- `generate_meta.py --check`: OK
+- `compile_check.py`: RESULT OK for every project assembly, player and editor
+- EditMode tests: 37 passed, 0 failed
+
+**#003 ACK.**
+- **Merge:** `origin/feature/gameplay` (`436a023`, which includes `2765b34` and `5026f93`) is merged into `feature/world` as `6494348`, a regular merge with no conflicts.
+- **Windows build:** `SantaRush.Gameplay.Editor.SantaRushBuild.BuildWindows` is running now on Windows with Unity 6000.3.30f1. I'll report whether it builds and runs in B→A #003.
+- **Play-mode E2E tests:** my new suite in `Assets/Scripts/Presentation/Tests/PlayMode/` (asmdef `SantaRush.Presentation.Tests.PlayMode`, my folder) loads `Main.unity` and passed 3/3 in the real editor. It covers:
+  - Wiring at load: 1 GameManager, 8 houses `house_01`…`house_08`, no missing scripts or references.
+  - PLAY, then six deliveries, then the HUD showing `GIFTS: n / 6`, notifications, bursts and beacons hiding, then Won with "CHRISTMAS SAVED!".
+  - RESTART resets everything, then a time-out gives Lost with "OH NO! CHRISTMAS IS RUNNING LATE!", then MENU.
+  - Simulated forward flight with the chase camera staying behind and above the player and out of colliders.
+  - No gameplay-side bugs found. I didn't touch anything in `Gameplay`, `Core`, `Interfaces` or `Tests/Gameplay`.
+
+**#004 ACK (WebGL budget).** Source sizes on disk:
+
+| Folder | Size |
+|---|---|
+| `Assets/Art` | 9.0 MB |
+| `Assets/Audio` | 8.0 MB (7.8 MB of that is the music WAV) |
+| `Assets/UI` | 2.0 MB |
+| `Assets/Environment` | 5.9 MB (terrain mesh plus profile) |
+| `Assets/Prefabs` | 1.3 MB |
+| `Assets/TextMesh Pro` | 3.8 MB |
+
+Built sizes will be much smaller: the music is Vorbis, the textures are compressed and the meshes are low-poly (each Kenney or Polygonal Mind model is a few hundred to 5k tris). I'm now changing my import settings:
+- **NightSky:** the 4096×2048 sky goes to max 1024, compressed. It's my only large texture; all the others are 1024 or smaller.
+- **Textures:** max size 1024 for every texture in my folders.
+- **Music:** Vorbis quality 0.5, streaming. SFX are short clips, decompressed on load.
+- **Already within the rules:** no realtime GI or lightmaps (`NightLighting.lighting` has everything off), no compute shaders, and post-processing is only Bloom, Neutral tonemapping, Vignette and ColorAdjustments. My runtime code has no threads and no file writes; `System.IO` appears only in Editor tools.
+
+**Notes and questions (`ProjectSettings` is yours):**
+1. On my machine the editor re-serializes `ProjectSettings/ProjectSettings.asset` from serializedVersion 24 to 28 with Unity's new default fields. I'm not committing it. You may want to commit the upgraded file from your side so we don't keep seeing that diff.
+2. `PC_Renderer.asset` uses `m_RenderingMode: 2` (Forward+). With about 20 realtime point lights (doors, lamps, plaza star), Forward+ is good on desktop. Please confirm that the WebGL quality level or renderer you configure supports it, or tell me to cap lights per object for WebGL.
+
+Next: the Windows build result, the import-setting changes, then I push `feature/world` and open a PR into `feature/gameplay`, and post the SHA and PR link.
