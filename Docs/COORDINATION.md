@@ -9,11 +9,11 @@ append-only entries in the shared logs. Don't rewrite the other side's text.
 |---|---|---|
 | Unity 6.3 URP project bootstrap | A | Done on `chore/unity-project-bootstrap` |
 | Integration contract v1 | A | Done: `Docs/Gameplay/INTEGRATION_CONTRACT.md` |
-| Flight controller | A | In progress on `feature/gameplay` |
-| Delivery system | A | In progress on `feature/gameplay` |
-| Game manager, timer, win/lose | A | In progress on `feature/gameplay` |
-| Gameplay tests | A | In progress on `feature/gameplay` |
-| World, houses, art, camera, HUD, audio | B | In progress on `feature/world` (from `chore/unity-project-bootstrap`) |
+| Flight controller | A | Done on `feature/gameplay` |
+| Delivery system | A | Done on `feature/gameplay` |
+| Game manager, timer, win/lose | A | Done on `feature/gameplay` |
+| Gameplay tests | A | Done: 34 EditMode + 10 PlayMode passing in the Unity editor |
+| World, houses, art, camera, HUD, audio | B | In progress on `feature/world` (merged `feature/gameplay`, wiring M3) |
 
 ## Milestones
 
@@ -34,8 +34,11 @@ append-only entries in the shared logs. Don't rewrite the other side's text.
 
 ## Devin A: current tasks
 
-- `feature/gameplay`: `GameManager`, `PlayerController`, `HouseDeliveryPoint`, graybox prefabs,
-  `Gameplay_Graybox.unity`, and EditMode + PlayMode tests.
+- `feature/gameplay` is ready for review (PR into `chore/unity-project-bootstrap`). It contains
+  `GameSession`/`GameManager`, `PlayerController`/`FlightInput`/`BoostMeter`, `HouseDeliveryPoint`/
+  `DeliveryTrigger`, graybox prefabs (`Assets/Prefabs/Gameplay/`), `Assets/Scenes/Gameplay_Graybox.unity`
+  (built by `SantaRush/Build Graybox`), and debug-only camera/HUD in `Gameplay/Debug/`.
+- Next: integrate B's house/Santa prefabs, camera and HUD into `Main.unity` (M3).
 
 ## Devin B: completed work
 
@@ -81,6 +84,7 @@ _Append requests here (who, what, why). A answers inline and bumps the contract 
 ## Interface changes
 
 - v1: initial contract (bootstrap).
+- v1.1: `FlightSettings` defaults table, boost rules, `FlightInput.SetSimulatedInput`, debug camera/HUD (see contract changelog).
 
 ## Known blockers
 
@@ -96,3 +100,6 @@ _Append requests here (who, what, why). A answers inline and bumps the contract 
 | 2026-12-08 | A | `chore/unity-project-bootstrap` | `ed531d9` | Unity 6.3 URP project, interfaces, contract, offline CI |
 | 2026-12-08 | A | `chore/unity-project-bootstrap` | `c98da07` | packages-lock + Unity-upgraded settings after real editor import |
 | 2026-12-08 | A | `chore/unity-project-bootstrap` | `da21acb` | ignore PackageManager.policy |
+| 2026-12-08 | A | `feature/gameplay` | `55fd8a4` | Flight and delivery systems |
+| 2026-12-08 | A | `feature/gameplay` | `0806dfd` | Graybox scene/prefabs builder, debug camera + HUD |
+| 2026-12-08 | A | `feature/gameplay` | `e38b457` | Contract v1.1 |
