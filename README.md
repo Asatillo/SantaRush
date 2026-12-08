@@ -47,7 +47,13 @@ The Windows build uses
 `unityci/editor:ubuntu-6000.3.30f1-windows-mono-4`; the Linux build uses
 `unityci/editor:ubuntu-6000.3.30f1-base-4`; the static-hosting WebGL build uses the base image
 with the official WebGL module mounted at `/opt/unity/Editor/Data/PlaybackEngines/WebGLSupport`
-and writes uncompressed assets to `Builds/WebGL`.
+and writes Gzip-compressed `.unityweb` assets to `Builds/WebGL`, using JavaScript decompression
+fallback for hosts without `Content-Encoding` headers. For Arcade, keep the ZIP store-only; do not
+deflate the already compressed player assets:
+
+```bash
+cd Builds/WebGL && zip -0 -X -qr ../SantaRush-WebGL.zip .
+```
 
 ## Controls
 
